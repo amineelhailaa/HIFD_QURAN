@@ -1,0 +1,13 @@
+# Global IDEs
+.idea/
+.vscode/
+*.iml
+
+# Global OS
+.DS_Store
+Thumbs.db
+
+# Global Secrets
+.env
+.env.*
+!.env.example
