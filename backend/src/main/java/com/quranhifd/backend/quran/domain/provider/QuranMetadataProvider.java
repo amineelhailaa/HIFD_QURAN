@@ -1,5 +1,7 @@
 package com.quranhifd.backend.quran.domain.provider;
 
+import com.quranhifd.backend.quran.domain.values.SurahRank;
+
 public interface QuranMetadataProvider {
-    public int getMaxAyahForSurah();
+    int getMaxAyahForSurah(SurahRank surahRank);
 }
