@@ -40,7 +40,15 @@ Note: there is currently no frontend test runner configured in `package.json`.
 - `application.yaml` currently only sets `spring.application.name`, so infra (DB, security, external services) is not wired yet.
 - Testing baseline is a context-load test in `backend/src/test/java/com/quranhifd/backend/BackendApplicationTests.java`.
 
-Implication for future work: backend domain structure has started (`quran/domain/...`) but service, controller, and persistence layers are not implemented yet.
+The backend follows **DDD (Domain-Driven Design)** with the following layers under `quran/`:
+- `domain/model/` — Aggregate roots and entities (`Ayah`, `Surah`, `Reciter`)
+- `domain/values/` — Value objects (`AyahId`, `AyahContent`, `SurahId`, `PageNumber`, etc.)
+- `domain/factory/` — Factories (`AyahFactory`)
+- `domain/service/` — Domain services (`QuranRules`)
+- `domain/provider/` — Provider interfaces (`QuranMetadataProvider`)
+- `infrastructure/provider/` — Infrastructure implementations (`JsonQuranMetadataProvider`)
+
+Application and presentation layers (use cases, controllers) are not yet implemented.
 
 ### Frontend architecture
 
