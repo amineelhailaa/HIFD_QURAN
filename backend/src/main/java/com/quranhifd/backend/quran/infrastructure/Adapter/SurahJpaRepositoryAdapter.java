@@ -10,7 +10,6 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Repository
 public class SurahJpaRepositoryAdapter implements SurahRepository {
@@ -40,6 +39,6 @@ public class SurahJpaRepositoryAdapter implements SurahRepository {
         return jpaRepository.findAll()
             .stream()
             .map(entity -> mapper.toDomain(entity))
-            .collect(Collectors.toList());
+            .toList();
     }
 }
