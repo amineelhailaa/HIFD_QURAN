@@ -6,8 +6,15 @@ Quran learning and memorization application.
 > 2026. The backend provides the foundations of the Quran domain, but it does
 > not expose an API that can be used by the frontend yet.
 
+## Diagrams
+
+- [Class Diagram](doc/class_diagram.jpg)
+- [C4 Diagram](https://s.icepanel.io/qpFx47rRcoA3OP/WpaO)
+- [Use Case Diagram](https://miro.com/welcomeonboard/MlJ1TzNienhNZzVXSnhqSExlTXQxeXZVa2dLOVphZ1FxSHkwbHl0S0VpSHJ2TENYOVdJdXJXSGl2UFhhYnZiRXhUbjlxQ0Y1a1IyQUdQNzRYWDc4VzhlNHNpZHlRbDRsUkgwV3ExcmRtRjl5TE5DZ3ZXeG50aVNpZkVIRTJoMDVzVXVvMm53MW9OWFg5bkJoVXZxdFhRPT0hdjE=?share_link_id=855895508558)
+
 ## Table of Contents
 
+- [Diagrams](#diagrams)
 - [Backend Scope](#backend-scope)
 - [Technology Stack](#technology-stack)
 - [Architecture](#architecture)
@@ -60,33 +67,33 @@ The code follows a hexagonal architecture that is still under construction:
 ### Layer Overview
 
 ```mermaid
-flowchart LR
-    HTTP["REST controller<br/>(to create)"]
+flowchart TB
+    HTTP["REST controller (to create)"]
 
-    subgraph Application
-        IN["Input port<br/>FetchAyahAudioUrlUseCase"]
+    subgraph APP["Application layer"]
+        IN["Input port: FetchAyahAudioUrlUseCase"]
         UC["FetchAyahAudioUrlUseCaseImpl"]
-        OUT["Output port<br/>AyahAudioUrlResolver"]
+        OUT["Output port: AyahAudioUrlResolver"]
     end
 
-    subgraph Domain
-        MODELS["Models and value objects<br/>Surah, Ayah, Reciter"]
+    subgraph DOMAIN["Domain layer"]
+        MODELS["Models and value objects: Surah, Ayah, Reciter"]
         RULES["QuranRules and AyahFactory"]
-        REPOS["Repository contracts<br/>Surah, Ayah, Reciter"]
+        REPOS["Repository contracts: Surah, Ayah, Reciter"]
         META["QuranMetadataProvider"]
     end
 
-    subgraph Infrastructure
+    subgraph INFRA["Infrastructure layer"]
         JPA["JPA read adapters"]
         SPRING["Spring Data JPA repositories"]
         JSON["JsonQuranMetadataProvider"]
-        AUDIO["Islamic Network<br/>audio URL adapter"]
+        AUDIO["Islamic Network audio URL adapter"]
     end
 
-    DB[("PostgreSQL<br/>(to configure)")]
-    FILE[("quran-metadata.json")]
+    DB[(PostgreSQL to configure)]
+    FILE[(quran-metadata.json)]
 
-    HTTP -. "to create" .-> IN
+    HTTP -.-> IN
     IN --> UC
     UC --> REPOS
     UC --> OUT
@@ -209,7 +216,7 @@ not exposed through HTTP yet:
 
 ```mermaid
 flowchart LR
-    A["REST controller<br/>(to create)"]
+    A["REST controller (to create)"]
     B["FetchAyahAudioUrlUseCase"]
     C["FetchAyahAudioUrlUseCaseImpl"]
     D["ReciterRepository / AyahRepository / SurahRepository"]
@@ -218,7 +225,9 @@ flowchart LR
     M["CDN reciter mapping lookup"]
     G["Audio URL"]
 
-    A -.-> B --> C --> D
+    A -.-> B
+    B --> C
+    C --> D
     C --> E --> F --> M
     F --> G
 ```
