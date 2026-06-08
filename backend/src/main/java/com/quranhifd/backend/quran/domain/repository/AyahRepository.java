@@ -9,5 +9,5 @@ import java.util.Optional;
 
 public interface AyahRepository {
     Optional<Ayah> findById(AyahId ayahId);
-    List<Ayah> findBySurahId(SurahId surahId);
+        List<Ayah> findBySurahId(SurahId surahId);
 }

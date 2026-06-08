@@ -3,11 +3,12 @@ package com.quranhifd.backend.quran.domain.model;
 import com.quranhifd.backend.quran.domain.values.*;
 
 public class Ayah {
-    private AyahId ayahId;
-    private SurahId surahId;
-    private AyahContent ayahContent;
-    private AyahRankInSurah ayahRankInSurah;
-    private PageNumber pageNumber;
+        private AyahId ayahId;
+        private SurahId surahId;
+        private AyahContent ayahContent;
+        private AyahRankInSurah ayahRankInSurah;
+        private PageNumber pageNumber;
+
 
 
     public Ayah(AyahId ayahId, AyahContent ayahContent, SurahId surahId, AyahRankInSurah ayahRankInSurah, PageNumber pageNumber ) {

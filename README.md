@@ -280,7 +280,7 @@ Legend: `Complete`, `Partial`, `To do`, `Blocking`.
 | JPA adapters | Partial | Reads are implemented; writes and integration tests are absent. |
 | PostgreSQL | Partial | Maven driver is present; datasource, migrations, and local environment are absent. |
 | Audio URL use case | Partial | Orchestration is implemented; dedicated application exceptions are deferred. |
-| Audio URL provider | Partial | Islamic Network resolver and CDN mapping lookup are implemented; database migration is absent. |
+| Audio URL provider | Partial | Islamic Network resolver and CDN mapping repository are implemented; database migration is absent. |
 | REST API | To do | No controller, DTO, or HTTP error handler exists. |
 | Frontend/backend integration | To do | No backend endpoint is available. |
 
@@ -297,7 +297,6 @@ Legend: `Complete`, `Partial`, `To do`, `Blocking`.
 | `SurahTest` | Ayah creation and rejection through the `Surah` entity. |
 | `FetchAyahAudioUrlUseCaseImplTest` | Audio URL orchestration and absent reciter handling. |
 | `IslamicNetworkAyahAudioUrlResolverTest` | Global ayah number URL construction and absent CDN mapping handling. |
-| `JpaCdnReciterMappingLookupTest` | Infrastructure gateway mapping from an internal reciter ID to an external ID. |
 
 ### Local Verification
 

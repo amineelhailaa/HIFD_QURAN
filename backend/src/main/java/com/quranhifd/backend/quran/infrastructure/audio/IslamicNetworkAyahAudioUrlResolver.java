@@ -5,6 +5,8 @@ import com.quranhifd.backend.quran.domain.provider.QuranMetadataProvider;
 import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
 import com.quranhifd.backend.quran.domain.values.ReciterId;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
+import com.quranhifd.backend.quran.infrastructure.persistence.entity.CdnReciterMappingEntity;
+import com.quranhifd.backend.quran.infrastructure.persistence.repository.CdnReciterMappingJpaRepository;
 
 import java.net.URI;
 import java.util.Optional;
@@ -12,30 +14,29 @@ import java.util.Optional;
 public class IslamicNetworkAyahAudioUrlResolver implements AyahAudioUrlResolver {
 
     static final String PROVIDER_CODE = "islamic-network";
+    private static final URI BASE_URL = URI.create("https://cdn.islamic.network/quran/audio/128");
 
-    private final CdnReciterMappingLookup reciterMappingLookup;
+    private final CdnReciterMappingJpaRepository reciterMappingRepository;
     private final QuranMetadataProvider quranMetadataProvider;
-    private final URI baseUrl;
 
     public IslamicNetworkAyahAudioUrlResolver(
-            CdnReciterMappingLookup reciterMappingLookup,
-            QuranMetadataProvider quranMetadataProvider,
-            IslamicNetworkAudioProperties properties
+            CdnReciterMappingJpaRepository reciterMappingRepository,
+            QuranMetadataProvider quranMetadataProvider
     ) {
-        this.reciterMappingLookup = reciterMappingLookup;
+        this.reciterMappingRepository = reciterMappingRepository;
         this.quranMetadataProvider = quranMetadataProvider;
-        this.baseUrl = properties.baseUrl();
     }
 
     @Override
     public Optional<URI> resolve(ReciterId reciterId, SurahRank surahRank, AyahRankInSurah ayahRankInSurah) {
-        return reciterMappingLookup.findExternalReciterId(PROVIDER_CODE, reciterId)
+        return reciterMappingRepository
+                .findByProviderCodeAndInternalReciterId(PROVIDER_CODE, reciterId.reciterId())
+                .map(CdnReciterMappingEntity::getExternalReciterId)
                 .map(externalReciterId -> buildUri(externalReciterId, globalAyahNumber(surahRank, ayahRankInSurah)));
     }
 
     private URI buildUri(String externalReciterId, int globalAyahNumber) {
-        String normalizedBaseUrl = baseUrl.toString().replaceAll("/+$", "");
-        return URI.create(normalizedBaseUrl + "/" + externalReciterId + "/" + globalAyahNumber + ".mp3");
+        return URI.create(BASE_URL + "/" + externalReciterId + "/" + globalAyahNumber + ".mp3");
     }
 
     private int globalAyahNumber(SurahRank surahRank, AyahRankInSurah ayahRankInSurah) {

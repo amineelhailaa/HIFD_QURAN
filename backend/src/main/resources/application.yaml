@@ -4,6 +4,3 @@ spring:
 
 audio:
   provider: islamic-network
-  providers:
-    islamic-network:
-      base-url: https://cdn.islamic.network/quran/audio/128/
