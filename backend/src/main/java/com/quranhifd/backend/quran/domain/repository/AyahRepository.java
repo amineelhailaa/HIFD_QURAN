@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface AyahRepository {
+    List<Ayah> saveAll(List<Ayah> ayahs);
     Optional<Ayah> findById(AyahId ayahId);
-        List<Ayah> findBySurahId(SurahId surahId);
+    List<Ayah> findBySurahId(SurahId surahId);
 }

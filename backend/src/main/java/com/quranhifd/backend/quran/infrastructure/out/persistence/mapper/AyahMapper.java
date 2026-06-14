@@ -1,8 +1,8 @@
-package com.quranhifd.backend.quran.infrastructure.persistence.mapper;
+package com.quranhifd.backend.quran.infrastructure.out.persistence.mapper;
 
 import com.quranhifd.backend.quran.domain.model.Ayah;
 import com.quranhifd.backend.quran.domain.values.*;
-import com.quranhifd.backend.quran.infrastructure.persistence.entity.AyahEntity;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.entity.AyahEntity;
 import org.springframework.stereotype.Component;
 
 @Component

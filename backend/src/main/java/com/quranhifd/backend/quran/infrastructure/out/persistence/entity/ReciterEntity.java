@@ -1,4 +1,4 @@
-package com.quranhifd.backend.quran.infrastructure.persistence.entity;
+package com.quranhifd.backend.quran.infrastructure.out.persistence.entity;
 
 import jakarta.persistence.*;
 import java.util.UUID;

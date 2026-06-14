@@ -1,11 +1,11 @@
-package com.quranhifd.backend.quran.infrastructure.Adapter;
+package com.quranhifd.backend.quran.infrastructure.out.persistence.adapter;
 
 import com.quranhifd.backend.quran.domain.model.Ayah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.values.AyahId;
 import com.quranhifd.backend.quran.domain.values.SurahId;
-import com.quranhifd.backend.quran.infrastructure.persistence.mapper.AyahMapper;
-import com.quranhifd.backend.quran.infrastructure.persistence.repository.AyahJpaRepository;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.mapper.AyahMapper;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.jpa.AyahJpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,6 +20,18 @@ public class AyahJpaRepositoryAdapter implements AyahRepository {
     public AyahJpaRepositoryAdapter(AyahJpaRepository jpaRepository, AyahMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
+    }
+
+    @Override
+    public List<Ayah> saveAll(List<Ayah> ayahs) {
+        return jpaRepository.saveAll(
+                        ayahs.stream()
+                                .map(mapper::toEntity)
+                                .toList()
+                )
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 
     @Override

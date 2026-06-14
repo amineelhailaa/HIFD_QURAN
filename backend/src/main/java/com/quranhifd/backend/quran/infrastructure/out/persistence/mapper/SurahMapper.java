@@ -1,10 +1,10 @@
-package com.quranhifd.backend.quran.infrastructure.persistence.mapper;
+package com.quranhifd.backend.quran.infrastructure.out.persistence.mapper;
 
 import com.quranhifd.backend.quran.domain.model.Surah;
 import com.quranhifd.backend.quran.domain.values.SurahAyahCount;
 import com.quranhifd.backend.quran.domain.values.SurahId;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
-import com.quranhifd.backend.quran.infrastructure.persistence.entity.SurahEntity;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.entity.SurahEntity;
 import org.springframework.stereotype.Component;
 
 @Component

@@ -1,8 +1,8 @@
-package com.quranhifd.backend.quran.infrastructure.persistence.mapper;
+package com.quranhifd.backend.quran.infrastructure.out.persistence.mapper;
 
 import com.quranhifd.backend.quran.domain.model.Reciter;
 import com.quranhifd.backend.quran.domain.values.ReciterId;
-import com.quranhifd.backend.quran.infrastructure.persistence.entity.ReciterEntity;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.entity.ReciterEntity;
 import org.springframework.stereotype.Component;
 
 @Component

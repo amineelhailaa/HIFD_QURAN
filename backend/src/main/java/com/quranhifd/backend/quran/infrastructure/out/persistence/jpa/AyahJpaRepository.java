@@ -1,6 +1,6 @@
-package com.quranhifd.backend.quran.infrastructure.persistence.repository;
+package com.quranhifd.backend.quran.infrastructure.out.persistence.jpa;
 
-import com.quranhifd.backend.quran.infrastructure.persistence.entity.AyahEntity;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.entity.AyahEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

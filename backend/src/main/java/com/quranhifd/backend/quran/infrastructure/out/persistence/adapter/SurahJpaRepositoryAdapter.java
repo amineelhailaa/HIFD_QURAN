@@ -1,11 +1,11 @@
-package com.quranhifd.backend.quran.infrastructure.Adapter;
+package com.quranhifd.backend.quran.infrastructure.out.persistence.adapter;
 
 import com.quranhifd.backend.quran.domain.model.Surah;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
 import com.quranhifd.backend.quran.domain.values.SurahId;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
-import com.quranhifd.backend.quran.infrastructure.persistence.mapper.SurahMapper;
-import com.quranhifd.backend.quran.infrastructure.persistence.repository.SurahJpaRepository;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.mapper.SurahMapper;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.jpa.SurahJpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,6 +20,11 @@ public class SurahJpaRepositoryAdapter implements SurahRepository {
     public SurahJpaRepositoryAdapter(SurahJpaRepository jpaRepository, SurahMapper mapper) {
         this.jpaRepository = jpaRepository;
         this.mapper = mapper;
+    }
+
+    @Override
+    public Surah save(Surah surah) {
+        return mapper.toDomain(jpaRepository.save(mapper.toEntity(surah)));
     }
 
     @Override
