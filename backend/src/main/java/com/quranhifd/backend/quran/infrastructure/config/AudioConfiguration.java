@@ -1,8 +1,9 @@
-package com.quranhifd.backend.quran.infrastructure.audio;
+package com.quranhifd.backend.quran.infrastructure.config;
 
 import com.quranhifd.backend.quran.application.port.out.AyahAudioUrlResolver;
 import com.quranhifd.backend.quran.domain.provider.QuranMetadataProvider;
-import com.quranhifd.backend.quran.infrastructure.persistence.repository.CdnReciterMappingJpaRepository;
+import com.quranhifd.backend.quran.infrastructure.out.audio.IslamicNetworkAyahAudioUrlResolver;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.jpa.CdnReciterMappingJpaRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

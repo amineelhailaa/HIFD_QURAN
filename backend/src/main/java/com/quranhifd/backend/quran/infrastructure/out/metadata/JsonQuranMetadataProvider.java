@@ -1,4 +1,4 @@
-package com.quranhifd.backend.quran.infrastructure.provider;
+package com.quranhifd.backend.quran.infrastructure.out.metadata;
 import com.quranhifd.backend.quran.domain.provider.QuranMetadataProvider;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
 import org.springframework.core.io.ResourceLoader;

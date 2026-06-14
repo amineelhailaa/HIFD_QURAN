@@ -1,12 +1,12 @@
-package com.quranhifd.backend.quran.infrastructure.audio;
+package com.quranhifd.backend.quran.infrastructure.out.audio;
 
 import com.quranhifd.backend.quran.application.port.out.AyahAudioUrlResolver;
 import com.quranhifd.backend.quran.domain.provider.QuranMetadataProvider;
 import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
 import com.quranhifd.backend.quran.domain.values.ReciterId;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
-import com.quranhifd.backend.quran.infrastructure.persistence.entity.CdnReciterMappingEntity;
-import com.quranhifd.backend.quran.infrastructure.persistence.repository.CdnReciterMappingJpaRepository;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.entity.CdnReciterMappingEntity;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.jpa.CdnReciterMappingJpaRepository;
 
 import java.net.URI;
 import java.util.Optional;
