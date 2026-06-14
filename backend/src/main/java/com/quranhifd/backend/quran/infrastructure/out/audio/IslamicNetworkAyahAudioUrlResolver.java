@@ -13,7 +13,7 @@ import java.util.Optional;
 
 public class IslamicNetworkAyahAudioUrlResolver implements AyahAudioUrlResolver {
 
-    static final String PROVIDER_CODE = "islamic-network";
+    public static final String PROVIDER_CODE = "islamic-network";
     private static final URI BASE_URL = URI.create("https://cdn.islamic.network/quran/audio/128");
 
     private final CdnReciterMappingJpaRepository reciterMappingRepository;
