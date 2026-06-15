@@ -12,7 +12,7 @@ public class ReciterMapper {
         return new Reciter(
             new ReciterId(entity.getId()),
             entity.getName(),
-            entity.getPseudo()
+            entity.getDisplayName()
         );
     }
 
@@ -20,7 +20,7 @@ public class ReciterMapper {
         ReciterEntity entity = new ReciterEntity();
         entity.setId(reciter.getReciterId().reciterId());
         entity.setName(reciter.getReciterName());
-        entity.setPseudo(reciter.getReciterPseudo());
+        entity.setDisplayName(reciter.getReciterDisplayName());
         return entity;
     }
 }

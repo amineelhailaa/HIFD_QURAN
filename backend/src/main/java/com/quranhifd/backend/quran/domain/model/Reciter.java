@@ -5,15 +5,15 @@ import com.quranhifd.backend.quran.domain.values.ReciterId;
 public class Reciter {
     private ReciterId reciterId;
     private String reciterName;
-    private String reciterPseudo;
+    private String reciterDisplayName;
 
-    public Reciter(ReciterId reciterId, String reciterName, String reciterPseudo) {
+    public Reciter(ReciterId reciterId, String reciterName, String reciterDisplayName) {
         this.reciterId = reciterId;
         this.reciterName = reciterName;
-        this.reciterPseudo = reciterPseudo;
+        this.reciterDisplayName = reciterDisplayName;
     }
 
     public ReciterId getReciterId() { return reciterId; }
     public String getReciterName() { return reciterName; }
-    public String getReciterPseudo() { return reciterPseudo; }
+    public String getReciterDisplayName() { return reciterDisplayName; }
 }

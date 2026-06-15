@@ -14,8 +14,8 @@ public class ReciterEntity {
     @Column(nullable = false)
     private String name;
 
-    @Column(nullable = false)
-    private String pseudo;
+    @Column(name = "display_name", nullable = false)
+    private String displayName;
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
@@ -23,6 +23,6 @@ public class ReciterEntity {
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 
-    public String getPseudo() { return pseudo; }
-    public void setPseudo(String pseudo) { this.pseudo = pseudo; }
+    public String getDisplayName() { return displayName; }
+    public void setDisplayName(String displayName) { this.displayName = displayName; }
 }

@@ -22,6 +22,18 @@ public class ReciterJpaRepositoryAdapter implements ReciterRepository {
     }
 
     @Override
+    public List<Reciter> saveAll(List<Reciter> reciters) {
+        return jpaRepository.saveAll(
+                        reciters.stream()
+                                .map(mapper::toEntity)
+                                .toList()
+                )
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
     public Optional<Reciter> findById(ReciterId reciterId) {
         return jpaRepository.findById(reciterId.reciterId())
             .map(entity -> mapper.toDomain(entity));
@@ -29,7 +41,7 @@ public class ReciterJpaRepositoryAdapter implements ReciterRepository {
 
     @Override
     public List<Reciter> findAll() {
-        return jpaRepository.findAll()
+        return jpaRepository.findAllByOrderByNameAsc()
             .stream()
             .map(entity -> mapper.toDomain(entity))
             .toList();

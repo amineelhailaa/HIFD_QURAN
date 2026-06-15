@@ -41,7 +41,7 @@ public class SurahJpaRepositoryAdapter implements SurahRepository {
 
     @Override
     public List<Surah> findAll() {
-        return jpaRepository.findAll()
+        return jpaRepository.findAllByOrderByRankAsc()
             .stream()
             .map(entity -> mapper.toDomain(entity))
             .toList();

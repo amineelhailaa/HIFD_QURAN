@@ -42,7 +42,7 @@ public class AyahJpaRepositoryAdapter implements AyahRepository {
 
     @Override
     public List<Ayah> findBySurahId(SurahId surahId) {
-        return jpaRepository.findBySurahId(surahId.surahId())
+        return jpaRepository.findBySurahIdOrderByRankInSurahAsc(surahId.surahId())
             .stream()
             .map(entity -> mapper.toDomain(entity))
             .toList();

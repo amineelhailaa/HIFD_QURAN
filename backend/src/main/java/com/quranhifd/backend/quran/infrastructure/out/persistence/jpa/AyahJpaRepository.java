@@ -7,5 +7,5 @@ import java.util.List;
 import java.util.UUID;
 
 public interface AyahJpaRepository extends JpaRepository<AyahEntity, UUID> {
-    List<AyahEntity> findBySurahId(UUID surahId);
+    List<AyahEntity> findBySurahIdOrderByRankInSurahAsc(UUID surahId);
 }
