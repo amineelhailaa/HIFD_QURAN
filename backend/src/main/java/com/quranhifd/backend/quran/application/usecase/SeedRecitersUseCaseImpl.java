@@ -1,9 +1,9 @@
 package com.quranhifd.backend.quran.application.usecase;
 
 import com.quranhifd.backend.quran.application.port.in.SeedRecitersUseCase;
-import com.quranhifd.backend.quran.application.port.out.RecitationCatalogSource;
+import com.quranhifd.backend.quran.application.port.out.ProviderReciterCatalogSource;
 import com.quranhifd.backend.quran.application.port.out.ReciterAudioMappingRepository;
-import com.quranhifd.backend.quran.application.port.out.model.RecitationSeedData;
+import com.quranhifd.backend.quran.application.port.out.model.ProviderReciterSeedData;
 import com.quranhifd.backend.quran.application.port.out.model.ReciterAudioMappingData;
 import com.quranhifd.backend.quran.domain.model.Reciter;
 import com.quranhifd.backend.quran.domain.repository.ReciterRepository;
@@ -13,25 +13,22 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.UUID;
 
 @Service
 public class SeedRecitersUseCaseImpl implements SeedRecitersUseCase {
 
-    private final RecitationCatalogSource recitationCatalogSource;
+    private final ProviderReciterCatalogSource providerReciterCatalogSource;
     private final ReciterRepository reciterRepository;
     private final ReciterAudioMappingRepository audioMappingRepository;
 
     public SeedRecitersUseCaseImpl(
-            RecitationCatalogSource recitationCatalogSource,
+            ProviderReciterCatalogSource providerReciterCatalogSource,
             ReciterRepository reciterRepository,
             ReciterAudioMappingRepository audioMappingRepository
     ) {
-        this.recitationCatalogSource = recitationCatalogSource;
+        this.providerReciterCatalogSource = providerReciterCatalogSource;
         this.reciterRepository = reciterRepository;
         this.audioMappingRepository = audioMappingRepository;
     }
@@ -39,52 +36,36 @@ public class SeedRecitersUseCaseImpl implements SeedRecitersUseCase {
     @Override
     @Transactional
     public void execute() {
-        List<RecitationSeedData> recitations =
-                distinctReciters(recitationCatalogSource.fetchRecitations());
+        List<ProviderReciterSeedData> providerReciters =
+                providerReciterCatalogSource.fetchProviderReciters();
         List<Reciter> reciters = new ArrayList<>();
         List<ReciterAudioMappingData> mappings = new ArrayList<>();
 
-        for (RecitationSeedData recitation : recitations) {
+        for (ProviderReciterSeedData providerReciter : providerReciters) {
             ReciterId reciterId = new ReciterId(
-                    stableUuid("reciter:" + normalize(recitation.name()))
+                    stableUuid(
+                            "reciter:"
+                                    + providerReciter.providerCode()
+                                    + ":"
+                                    + providerReciter.externalReciterId()
+                    )
             );
 
             reciters.add(new Reciter(
                     reciterId,
-                    recitation.name(),
-                    recitation.displayName()
+                    providerReciter.name(),
+                    providerReciter.displayName()
             ));
             mappings.add(new ReciterAudioMappingData(
                     reciterId,
-                    recitation.providerCode(),
-                    recitation.externalReciterId(),
-                    recitation.bitrate()
+                    providerReciter.providerCode(),
+                    providerReciter.externalReciterId(),
+                    providerReciter.bitrate()
             ));
         }
 
         reciterRepository.saveAll(reciters);
         audioMappingRepository.saveAll(mappings);
-    }
-
-    private List<RecitationSeedData> distinctReciters(
-            List<RecitationSeedData> recitations
-    ) {
-        Map<String, RecitationSeedData> recitationsByName = new LinkedHashMap<>();
-
-        for (RecitationSeedData recitation : recitations) {
-            recitationsByName.putIfAbsent(
-                    normalize(recitation.name()),
-                    recitation
-            );
-        }
-
-        return List.copyOf(recitationsByName.values());
-    }
-
-    private String normalize(String value) {
-        return value.strip()
-                .toLowerCase(Locale.ROOT)
-                .replaceAll("\\s+", " ");
     }
 
     private UUID stableUuid(String value) {

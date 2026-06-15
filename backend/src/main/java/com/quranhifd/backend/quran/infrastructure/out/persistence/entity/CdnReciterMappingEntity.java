@@ -11,10 +11,16 @@ import java.util.UUID;
 @Entity
 @Table(
         name = "cdn_reciter_mappings",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_cdn_reciter_mappings_provider_reciter",
-                columnNames = {"provider_code", "internal_reciter_id"}
-        )
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_cdn_reciter_mappings_provider_reciter",
+                        columnNames = {"provider_code", "internal_reciter_id"}
+                ),
+                @UniqueConstraint(
+                        name = "uk_cdn_reciter_mappings_provider_external",
+                        columnNames = {"provider_code", "external_reciter_id"}
+                )
+        }
 )
 public class CdnReciterMappingEntity {
 
