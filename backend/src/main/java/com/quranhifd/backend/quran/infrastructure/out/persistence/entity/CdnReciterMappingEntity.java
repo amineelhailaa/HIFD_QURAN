@@ -31,6 +31,9 @@ public class CdnReciterMappingEntity {
     @Column(name = "external_reciter_id", nullable = false)
     private String externalReciterId;
 
+    @Column(nullable = false)
+    private int bitrate;
+
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
 
@@ -42,4 +45,7 @@ public class CdnReciterMappingEntity {
 
     public String getExternalReciterId() { return externalReciterId; }
     public void setExternalReciterId(String externalReciterId) { this.externalReciterId = externalReciterId; }
+
+    public int getBitrate() { return bitrate; }
+    public void setBitrate(int bitrate) { this.bitrate = bitrate; }
 }

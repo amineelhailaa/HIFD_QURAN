@@ -14,7 +14,8 @@ import java.util.Optional;
 public class IslamicNetworkAyahAudioUrlResolver implements AyahAudioUrlResolver {
 
     public static final String PROVIDER_CODE = "islamic-network";
-    private static final URI BASE_URL = URI.create("https://cdn.islamic.network/quran/audio/128");
+    private static final URI BASE_URL =
+            URI.create("https://cdn.islamic.network/quran/audio");
 
     private final CdnReciterMappingJpaRepository reciterMappingRepository;
     private final QuranMetadataProvider quranMetadataProvider;
@@ -31,12 +32,21 @@ public class IslamicNetworkAyahAudioUrlResolver implements AyahAudioUrlResolver 
     public Optional<URI> resolve(ReciterId reciterId, SurahRank surahRank, AyahRankInSurah ayahRankInSurah) {
         return reciterMappingRepository
                 .findByProviderCodeAndInternalReciterId(PROVIDER_CODE, reciterId.reciterId())
-                .map(CdnReciterMappingEntity::getExternalReciterId)
-                .map(externalReciterId -> buildUri(externalReciterId, globalAyahNumber(surahRank, ayahRankInSurah)));
+                .map(mapping -> buildUri(
+                        mapping,
+                        globalAyahNumber(surahRank, ayahRankInSurah)
+                ));
     }
 
-    private URI buildUri(String externalReciterId, int globalAyahNumber) {
-        return URI.create(BASE_URL + "/" + externalReciterId + "/" + globalAyahNumber + ".mp3");
+    private URI buildUri(
+            CdnReciterMappingEntity mapping,
+            int globalAyahNumber
+    ) {
+        return URI.create(
+                BASE_URL + "/" + mapping.getBitrate()
+                        + "/" + mapping.getExternalReciterId()
+                        + "/" + globalAyahNumber + ".mp3"
+        );
     }
 
     private int globalAyahNumber(SurahRank surahRank, AyahRankInSurah ayahRankInSurah) {
