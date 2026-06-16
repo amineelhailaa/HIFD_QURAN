@@ -1,3 +1,11 @@
 spring:
   application:
     name: backend
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://127.0.0.1:8180/realms/elearning
+
+server:
+  port: 8080
