@@ -4,8 +4,9 @@ import com.quranhifd.backend.quran.domain.provider.QuranMetadataProvider;
 import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
 import com.quranhifd.backend.quran.domain.values.ReciterId;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
-import com.quranhifd.backend.quran.infrastructure.persistence.entity.CdnReciterMappingEntity;
-import com.quranhifd.backend.quran.infrastructure.persistence.repository.CdnReciterMappingJpaRepository;
+import com.quranhifd.backend.quran.infrastructure.out.audio.IslamicNetworkAyahAudioUrlResolver;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.entity.CdnReciterMappingEntity;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.jpa.CdnReciterMappingJpaRepository;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
@@ -32,6 +33,7 @@ class IslamicNetworkAyahAudioUrlResolverTest {
         ReciterId reciterId = new ReciterId(UUID.randomUUID());
         CdnReciterMappingEntity mapping = new CdnReciterMappingEntity();
         mapping.setExternalReciterId("7");
+        mapping.setBitrate(64);
         when(reciterMappingRepository.findByProviderCodeAndInternalReciterId(
                 IslamicNetworkAyahAudioUrlResolver.PROVIDER_CODE,
                 reciterId.reciterId()
@@ -41,7 +43,7 @@ class IslamicNetworkAyahAudioUrlResolverTest {
         Optional<URI> result = resolver.resolve(reciterId, new SurahRank(2), new AyahRankInSurah(255));
 
         assertEquals(
-                Optional.of(URI.create("https://cdn.islamic.network/quran/audio/128/7/262.mp3")),
+                Optional.of(URI.create("https://cdn.islamic.network/quran/audio/64/7/262.mp3")),
                 result
         );
     }
