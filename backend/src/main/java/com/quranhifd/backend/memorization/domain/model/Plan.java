@@ -157,14 +157,12 @@ public class Plan {
     private boolean isPast(AyahRef walker, AyahRef target) {
         if (direction == Direction.FRONT_TO_BACK) {
             if (walker.surahRank() > target.surahRank()) return true;
-            if (walker.surahRank() == target.surahRank()
-                    && walker.ayahRankInSurah() > target.ayahRankInSurah()) return true;
-            return false;
+            return walker.surahRank() == target.surahRank()
+                    && walker.ayahRankInSurah() > target.ayahRankInSurah();
         } else {
             if (walker.surahRank() < target.surahRank()) return true;
-            if (walker.surahRank() == target.surahRank()
-                    && walker.ayahRankInSurah() < target.ayahRankInSurah()) return true;
-            return false;
+            return walker.surahRank() == target.surahRank()
+                    && walker.ayahRankInSurah() < target.ayahRankInSurah();
         }
     }
 
