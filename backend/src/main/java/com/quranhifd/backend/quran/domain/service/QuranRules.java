@@ -3,9 +3,7 @@ package com.quranhifd.backend.quran.domain.service;
 import com.quranhifd.backend.quran.domain.provider.QuranMetadataProvider;
 import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
-import org.springframework.stereotype.Service;
 
-@Service
 public class QuranRules {
     private final QuranMetadataProvider quranMetadataProvider;
 
