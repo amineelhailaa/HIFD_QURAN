@@ -3,10 +3,10 @@ package com.quranhifd.backend.quran.domain.model;
 import com.quranhifd.backend.quran.domain.values.*;
 
 public class Surah {
-    private SurahId surahId;
-    private SurahRank surahRank;
-    private SurahAyahCount surahAyahCount;
-    private String SurahName;
+    private final SurahId surahId;
+    private final SurahRank surahRank;
+    private final SurahAyahCount surahAyahCount;
+    private final String SurahName;
 
     public Surah ( SurahId surahId, SurahRank surahRank, String SurahName,  SurahAyahCount surahAyahCount ) {
         this.surahId = surahId;
