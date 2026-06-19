@@ -5,9 +5,9 @@ import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.memorization.domain.values.BlockId;
 import com.quranhifd.backend.memorization.domain.values.BlockPhase;
 import com.quranhifd.backend.memorization.infrastructure.out.persistence.entity.BlockEntity;
+import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.UUID;

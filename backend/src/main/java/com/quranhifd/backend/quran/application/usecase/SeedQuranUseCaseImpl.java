@@ -8,13 +8,7 @@ import com.quranhifd.backend.quran.domain.model.Ayah;
 import com.quranhifd.backend.quran.domain.model.Surah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
-import com.quranhifd.backend.quran.domain.values.AyahContent;
-import com.quranhifd.backend.quran.domain.values.AyahId;
-import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
-import com.quranhifd.backend.quran.domain.values.PageNumber;
-import com.quranhifd.backend.quran.domain.values.SurahAyahCount;
-import com.quranhifd.backend.quran.domain.values.SurahId;
-import com.quranhifd.backend.quran.domain.values.SurahRank;
+import com.quranhifd.backend.quran.domain.values.*;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;

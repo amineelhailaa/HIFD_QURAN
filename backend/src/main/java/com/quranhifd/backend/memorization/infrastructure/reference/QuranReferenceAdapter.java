@@ -6,8 +6,6 @@ import com.quranhifd.backend.memorization.application.port.out.model.AyahView;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
 import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.quran.application.port.out.SurahQueryPort;
-import com.quranhifd.backend.quran.application.port.out.model.AyahRankProjection;
-import com.quranhifd.backend.quran.application.port.out.model.SurahBoundaryProjection;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

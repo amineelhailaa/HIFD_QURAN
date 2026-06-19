@@ -1,16 +1,8 @@
 package com.quranhifd.backend.quran.domain.factory;
 
 import com.quranhifd.backend.quran.domain.model.Ayah;
-import com.quranhifd.backend.quran.domain.model.Surah;
-import com.quranhifd.backend.quran.domain.provider.QuranMetadataProvider;
 import com.quranhifd.backend.quran.domain.service.QuranRules;
-import com.quranhifd.backend.quran.domain.values.AyahContent;
-import com.quranhifd.backend.quran.domain.values.AyahId;
-import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
-import com.quranhifd.backend.quran.domain.values.PageNumber;
-import com.quranhifd.backend.quran.domain.values.SurahId;
-
-import com.quranhifd.backend.quran.domain.values.SurahRank;
+import com.quranhifd.backend.quran.domain.values.*;
 
 import java.util.UUID;
 

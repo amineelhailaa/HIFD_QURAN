@@ -3,8 +3,8 @@ package com.quranhifd.backend.quran.infrastructure.out.persistence.adapter;
 import com.quranhifd.backend.quran.domain.model.Reciter;
 import com.quranhifd.backend.quran.domain.repository.ReciterRepository;
 import com.quranhifd.backend.quran.domain.values.ReciterId;
-import com.quranhifd.backend.quran.infrastructure.out.persistence.mapper.ReciterMapper;
 import com.quranhifd.backend.quran.infrastructure.out.persistence.jpa.ReciterJpaRepository;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.mapper.ReciterMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

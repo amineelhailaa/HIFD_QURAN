@@ -1,7 +1,7 @@
 package com.quranhifd.backend.memorization.domain.exception;
 
-import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
+import com.quranhifd.backend.memorization.domain.values.SessionId;
 
 public class SessionStaleException extends RuntimeException {
     private final SessionId sessionId;

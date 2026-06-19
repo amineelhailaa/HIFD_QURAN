@@ -1,7 +1,7 @@
 package com.quranhifd.backend.quran.infrastructure.config;
 
-import com.quranhifd.backend.quran.application.port.out.QuranSeedSource;
 import com.quranhifd.backend.quran.application.port.out.ProviderReciterCatalogSource;
+import com.quranhifd.backend.quran.application.port.out.QuranSeedSource;
 import com.quranhifd.backend.quran.infrastructure.out.quranapi.alquran.adapter.IslamicNetworkReciterCatalogAdapter;
 import com.quranhifd.backend.quran.infrastructure.out.quranapi.alquran.adapter.QuranSeedSourceAdapter;
 import com.quranhifd.backend.quran.infrastructure.out.quranapi.alquran.client.AlquranApiClient;

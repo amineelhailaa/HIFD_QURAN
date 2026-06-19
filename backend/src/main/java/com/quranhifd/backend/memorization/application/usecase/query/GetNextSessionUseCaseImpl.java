@@ -6,13 +6,11 @@ import com.quranhifd.backend.memorization.application.port.in.query.GetNextSessi
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
 import com.quranhifd.backend.memorization.application.port.out.model.AyahView;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
-import com.quranhifd.backend.memorization.domain.model.Block;
 import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.service.SessionGenerator;
-import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.memorization.domain.values.BlockId;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.SessionId;

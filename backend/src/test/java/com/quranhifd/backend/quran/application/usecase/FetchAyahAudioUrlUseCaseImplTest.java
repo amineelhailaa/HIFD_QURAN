@@ -7,14 +7,7 @@ import com.quranhifd.backend.quran.domain.model.Surah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.repository.ReciterRepository;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
-import com.quranhifd.backend.quran.domain.values.AyahContent;
-import com.quranhifd.backend.quran.domain.values.AyahId;
-import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
-import com.quranhifd.backend.quran.domain.values.PageNumber;
-import com.quranhifd.backend.quran.domain.values.ReciterId;
-import com.quranhifd.backend.quran.domain.values.SurahAyahCount;
-import com.quranhifd.backend.quran.domain.values.SurahId;
-import com.quranhifd.backend.quran.domain.values.SurahRank;
+import com.quranhifd.backend.quran.domain.values.*;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
@@ -23,10 +16,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class FetchAyahAudioUrlUseCaseImplTest {
 

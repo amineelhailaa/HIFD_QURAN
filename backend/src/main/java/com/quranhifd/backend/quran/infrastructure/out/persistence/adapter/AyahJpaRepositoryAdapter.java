@@ -4,8 +4,8 @@ import com.quranhifd.backend.quran.domain.model.Ayah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.values.AyahId;
 import com.quranhifd.backend.quran.domain.values.SurahId;
-import com.quranhifd.backend.quran.infrastructure.out.persistence.mapper.AyahMapper;
 import com.quranhifd.backend.quran.infrastructure.out.persistence.jpa.AyahJpaRepository;
+import com.quranhifd.backend.quran.infrastructure.out.persistence.mapper.AyahMapper;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

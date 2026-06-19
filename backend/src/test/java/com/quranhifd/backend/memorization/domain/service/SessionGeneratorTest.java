@@ -1,7 +1,7 @@
 package com.quranhifd.backend.memorization.domain.service;
 
-import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.model.Block;
+import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.values.*;
 import org.junit.jupiter.api.Test;
@@ -13,7 +13,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class SessionGeneratorTest {
 
