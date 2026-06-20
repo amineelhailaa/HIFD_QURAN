@@ -13,5 +13,14 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://127.0.0.1:8180/realms/elearning
+
 audio:
   provider: islamic-network
+
+server:
+  port: 8080

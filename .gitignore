@@ -2,6 +2,7 @@
 .idea/
 .vscode/
 *.iml
+.m2/
 
 # Global OS
 .DS_Store
