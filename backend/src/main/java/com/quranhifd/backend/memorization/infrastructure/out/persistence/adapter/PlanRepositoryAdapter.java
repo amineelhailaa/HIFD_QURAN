@@ -63,7 +63,8 @@ public class PlanRepositoryAdapter implements PlanRepository {
     }
 
     @Override
-    public Optional<Plan> findByStudentId(StudentId studentId) {
-        return jpaRepository.findByStudentId(studentId.value()).map(mapper::toDomain);
+    public List<Plan> findAllByStudentId(StudentId studentId) {
+        return jpaRepository.findAllByStudentId(studentId.value())
+                .stream().map(mapper::toDomain).toList();
     }
 }

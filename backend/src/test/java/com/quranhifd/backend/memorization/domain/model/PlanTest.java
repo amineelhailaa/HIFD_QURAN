@@ -1,5 +1,6 @@
 package com.quranhifd.backend.memorization.domain.model;
 
+import com.quranhifd.backend.memorization.domain.exception.PlanResetRejectedException;
 import com.quranhifd.backend.memorization.domain.exception.SaveRejectedException;
 import com.quranhifd.backend.memorization.domain.exception.SessionStaleException;
 import com.quranhifd.backend.memorization.domain.exception.UnsaveRejectedException;
@@ -223,6 +224,42 @@ class PlanTest {
         assertEquals(PlanStatus.COMPLETED, plan.getStatus());
         assertTrue(plan.isCompleted());
         assertNull(plan.getCurrentPosition());
+    }
+
+    @Test
+    void shouldResetPlanClearingAllStatesAndPosition() {
+        Plan plan = createEmptyPlan(Direction.FRONT_TO_BACK);
+        plan.saveSurah(2, List.of(new AyahRef(2, 1), new AyahRef(2, 2))); // SKIPPED
+        Session s = makeCompletedSession(plan, 1, 1, 3); // MEMORIZED 1:1-1:3
+        plan.completeSession(s, boundaries, NOW);
+        long versionBeforeReset = plan.getAyahStatesVersion();
+
+        plan.reset(boundaries);
+
+        assertTrue(plan.getAyahStates().isEmpty());
+        assertEquals(new AyahRef(1, 1), plan.getCurrentPosition());
+        assertEquals(PlanStatus.IN_PROGRESS, plan.getStatus());
+        assertEquals(versionBeforeReset + 1, plan.getAyahStatesVersion());
+    }
+
+    @Test
+    void shouldRejectResetOfCompletedPlan() {
+        Map<AyahRef, ProgressStatus> states = new HashMap<>();
+        states.put(new AyahRef(1, 1), ProgressStatus.MEMORIZED);
+        Plan plan = Plan.reconstitute(
+                new PlanId(UUID.randomUUID()),
+                new StudentId(UUID.randomUUID()),
+                Direction.FRONT_TO_BACK,
+                new AyahsPerBlock(3),
+                new BlocksPerSession(2),
+                null,
+                PlanStatus.COMPLETED,
+                states,
+                0L,
+                NOW
+        );
+
+        assertThrows(PlanResetRejectedException.class, () -> plan.reset(boundaries));
     }
 
     /**

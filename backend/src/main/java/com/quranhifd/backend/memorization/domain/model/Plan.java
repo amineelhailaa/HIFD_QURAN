@@ -1,5 +1,6 @@
 package com.quranhifd.backend.memorization.domain.model;
 
+import com.quranhifd.backend.memorization.domain.exception.PlanResetRejectedException;
 import com.quranhifd.backend.memorization.domain.exception.SaveRejectedException;
 import com.quranhifd.backend.memorization.domain.exception.SessionStaleException;
 import com.quranhifd.backend.memorization.domain.exception.UnsaveRejectedException;
@@ -128,6 +129,27 @@ public class Plan {
             walker = PositionComputer.nextAyahRef(walker, direction, allSurahBoundaries);
         }
         ayahStates.put(lastAyahRef, ProgressStatus.MEMORIZED);
+        ayahStatesVersion++;
+    }
+
+    /**
+     * Reset this plan back to its initial state: clears all ayah states (both
+     * MEMORIZED progress and SKIPPED saved surahs) and moves the position back
+     * to the start of the Quran. Only an IN_PROGRESS plan can be reset — a
+     * COMPLETED plan is kept as history.
+     */
+    public void reset(List<SurahBoundary> allSurahBoundaries) {
+        if (status != PlanStatus.IN_PROGRESS) {
+            throw new PlanResetRejectedException(id, status);
+        }
+        ayahStates.clear();
+        this.currentPosition = PositionComputer.compute(
+                startOfQuran(direction, allSurahBoundaries),
+                direction,
+                ayahStates,
+                allSurahBoundaries
+        );
+        this.status = PlanStatus.IN_PROGRESS;
         ayahStatesVersion++;
     }
 

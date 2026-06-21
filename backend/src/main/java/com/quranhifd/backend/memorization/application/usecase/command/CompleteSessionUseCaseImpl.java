@@ -5,13 +5,17 @@ import com.quranhifd.backend.memorization.application.port.out.QuranReferencePor
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
 import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.model.Session;
+import com.quranhifd.backend.memorization.domain.model.Streak;
 import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
+import com.quranhifd.backend.memorization.domain.repository.StreakRepository;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
+import com.quranhifd.backend.memorization.domain.values.StudentId;
 import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -20,13 +24,16 @@ public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
 
     private final SessionRepository sessionRepository;
     private final PlanRepository planRepository;
+    private final StreakRepository streakRepository;
     private final QuranReferencePort quranReferencePort;
 
     public CompleteSessionUseCaseImpl(SessionRepository sessionRepository,
                                       PlanRepository planRepository,
+                                      StreakRepository streakRepository,
                                       QuranReferencePort quranReferencePort) {
         this.sessionRepository = sessionRepository;
         this.planRepository = planRepository;
+        this.streakRepository = streakRepository;
         this.quranReferencePort = quranReferencePort;
     }
 
@@ -49,5 +56,11 @@ public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
 
         sessionRepository.save(session);
         planRepository.save(plan);
+
+        StudentId studentId = plan.getStudentId();
+        Streak streak = streakRepository.findByStudentId(studentId)
+                .orElseGet(() -> Streak.create(studentId));
+        streak.recordCompletion(LocalDate.now());
+        streakRepository.save(streak);
     }
 }
