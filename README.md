@@ -782,6 +782,89 @@ SPRING_PROFILES_ACTIVE=seed;APP_COMMAND=seed-quran
 Swap `seed-quran` for `seed-reciters` on the second run.
 `Blocking` and the PostgreSQL configuration are addressed.
 
+### Running with Docker
+
+The repo ships a `docker-compose.yml` (root) and `backend/Dockerfile`. The
+stack runs PostgreSQL, Keycloak, and the backend. Seeding is gated behind a
+Compose **profile** so it only runs when you ask for it.
+
+First, copy the example env file and adjust if needed:
+
+```bash
+cp .env.example .env
+```
+
+Start PostgreSQL + Keycloak + the backend (no seeding):
+
+```bash
+docker compose up --build
+```
+
+This builds the backend image, starts `db` and `keycloak`, waits for both to be
+healthy, runs Flyway migrations, and boots the API on `http://localhost:8080`.
+Keycloak imports the `elearning` realm automatically on first start. The
+frontend (Vite dev server) comes up on `http://localhost:5173`.
+
+Seed the database once (runs Quran first, then reciters, then exits):
+
+```bash
+docker compose --profile seed up seed-quran seed-reciters
+```
+
+#### Frontend
+
+Two frontend images are provided:
+
+- **Dev (default).** `frontend/Dockerfile.dev` runs the Vite dev server with hot
+  reload, source bind-mounted. It starts automatically on `docker compose up` at
+  `http://localhost:5173`. Edits on the host reload live in the container.
+- **Prod.** `frontend/Dockerfile` builds the static bundle and serves it with
+  nginx (SPA fallback via `frontend/nginx.conf`). It's gated behind a profile —
+  run it instead of the dev server with:
+
+  ```bash
+  docker compose --profile prod up frontend-prod
+  ```
+
+  Both bind host port `5173`, so run only one at a time. Keeping `5173` means the
+  existing Keycloak redirect URIs and backend CORS origin work unchanged.
+
+#### Keycloak
+
+- Admin console: `http://localhost:8180` (default `admin` / `admin`, from
+  `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD`).
+- The `elearning` realm is auto-imported from `docker/keycloak/realm-export.json`
+  with:
+  - realm roles `STUDENT`, `TEACHER`, `ADMIN`;
+  - a public SPA client `elearning-frontend` (auth-code + PKCE, redirect/origins
+    for the Vite dev server at `http://localhost:5173`);
+  - a seed user `student` / `student123` with the `STUDENT` role.
+- Login uses the browser auth-code flow (Direct Access Grants are disabled). To
+  exercise the API by hand you need a browser-issued token; with it,
+  `GET /api/me` and `GET /api/student` return 200, `/api/admin` returns 403, and
+  no token returns 401.
+
+#### Docker assets and persistence
+
+- All Docker config lives under `docker/`: `docker/keycloak/realm-export.json`
+  (realm import) and `docker/postgres/init/create-keycloak-db.sql` (creates the
+  `keycloak` database on first init).
+- Keycloak persists to a dedicated `keycloak` database inside the **same**
+  Postgres instance as the app's `hifd` database — isolated schemas, one
+  Postgres container, one named volume (`pgdata`). Changes made in the Keycloak
+  admin console (new users, role assignments) survive restarts.
+- The `create-keycloak-db.sql` init script runs **only on a fresh data volume**.
+  If you already started the stack before this database existed, recreate it
+  with `docker compose down -v` (wipes all data) or create the `keycloak`
+  database manually once.
+
+Notes:
+- The issuer is standardized on `http://localhost:8180/realms/elearning` so the
+  token `iss` claim matches both the browser login and the backend validator.
+- Seeding fetches data from `api.alquran.cloud`, so it needs internet access.
+- Seeding is safe to re-run — rows use stable UUIDs, so re-seeding updates
+  existing rows instead of duplicating them.
+
 ## Code Review Issues and Use Case Risks
 
 This section records the issues found during the latest backend code review. Each item explains the technical problem, why it matters, and the concrete use case risk if the issue reaches production.
@@ -1013,3 +1096,85 @@ This keeps the domain pure while still allowing Spring to inject the service whe
 | Medium | `QuranReferenceAdapter` silently drops missing ayahs | Hides data integrity issues and can show incomplete sessions. |
 | Medium | SQL migration contains BOM | Can block startup/migration in some environments. |
 | Low / Architecture | `QuranRules` has `@Service` in domain | Violates the project's DDD rule and weakens boundaries. |
+
+## Authentication & Authorization
+
+Authentication is handled by **Keycloak** (an external identity provider). The
+backend never stores passwords, never logs users in, and does not own a users
+or roles table. It acts only as a **stateless OAuth2 resource server**: it
+receives a signed JWT on each request and validates it.
+
+### Who owns what
+
+Keycloak is the single source of truth for **identity and roles**. Users,
+credentials, and realm roles (`STUDENT`, `TEACHER`, `ADMIN`, ...) are defined
+and assigned inside Keycloak. Each issued JWT carries the user id in the `sub`
+claim and the roles in the `realm_access.roles` claim. The backend trusts these
+claims after verifying the token signature.
+
+The backend validates tokens **locally**. On startup it fetches Keycloak's
+public keys (JWKS) from the issuer; afterwards every request is verified with
+those cached keys — there is no per-request call back to Keycloak.
+
+Issuer (local dev): `http://127.0.0.1:8180/realms/elearning` (configured under
+`spring.security.oauth2.resourceserver.jwt.issuer-uri` in `application.yaml`).
+
+### Coming from Laravel
+
+| Laravel | Spring Security (this project) |
+| --- | --- |
+| `auth` middleware | `.anyRequest().authenticated()` in the filter chain |
+| `role:admin` middleware | `.requestMatchers("/api/admin").hasRole("ADMIN")` or `@PreAuthorize("hasRole('ADMIN')")` |
+| `$request->user()` | `CurrentUserProvider` (identity application port) |
+| Route middleware groups | the single `SecurityFilterChain` bean |
+| Policies / Gates | `@PreAuthorize(...)` on a controller method (`@EnableMethodSecurity` is on) |
+| Sanctum / Passport issuing tokens | **Keycloak** issues tokens; the backend only verifies them |
+
+### Request flow
+
+```mermaid
+sequenceDiagram
+    participant FE as Frontend (Vite)
+    participant KC as Keycloak
+    participant API as Spring Boot API
+
+    FE->>KC: login (username / password)
+    KC-->>FE: JWT access token (sub + realm_access.roles)
+    Note over API: on startup, API caches Keycloak JWKS public keys
+
+    FE->>API: GET /api/... (Authorization: Bearer <JWT>)
+    API->>API: verify signature locally + check route role
+    API-->>FE: 200 (or 401 if no/invalid token, 403 if wrong role)
+```
+
+### Adding a new role (e.g. TEACHER)
+
+1. Create the `TEACHER` realm role in Keycloak and assign it to a user.
+2. That user's next JWT automatically includes `"roles": ["TEACHER"]`.
+3. Guard the endpoint with `.hasRole("TEACHER")` or
+   `@PreAuthorize("hasRole('TEACHER')")`.
+
+No backend code change and no database migration are required to grant a user a
+role — Keycloak owns that assignment.
+
+### How the code is organized (DDD)
+
+Auth lives in the `identity` bounded context:
+
+- `identity/infrastructure/config/SecurityConfig` — the filter chain, CORS, and
+  the Keycloak `realm_access.roles` → `ROLE_*` mapping. Pure infrastructure.
+- `identity/application/port/in/CurrentUserProvider` — inbound port exposing the
+  authenticated user. Other contexts depend on this, not on Spring Security.
+- `identity/domain/values/AuthenticatedUser` — framework-free value object
+  (`id` + `roles`).
+- `identity/infrastructure/security/SecurityContextCurrentUserProvider` — the
+  only class that touches `SecurityContextHolder`, translating the JWT into
+  `AuthenticatedUser`.
+
+This keeps role enforcement at the infrastructure boundary (filter chain +
+`@PreAuthorize`), exactly like Laravel middleware, while giving other contexts a
+clean way to read the user id. For example, the memorization context can obtain
+the current user's id (the Keycloak `sub`) via `CurrentUserProvider` and use it
+as its `StudentId`, without ever depending on Keycloak or Spring Security
+directly. No `User` aggregate is modelled in the backend because Keycloak is the
+aggregator of identity — duplicating it would create a second source of truth.
