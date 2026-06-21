@@ -17,7 +17,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://127.0.0.1:8180/realms/elearning
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://127.0.0.1:8180/realms/elearning}
 
 audio:
   provider: islamic-network
