@@ -3,16 +3,15 @@ package com.quranhifd.backend.quran.infrastructure.metadata;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
 import com.quranhifd.backend.quran.infrastructure.out.metadata.JsonQuranMetadataProvider;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.io.DefaultResourceLoader;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@SpringBootTest
 class JsonQuranMetadataProviderTest {
 
-    @Autowired
-    private JsonQuranMetadataProvider jsonQuranMetadataProvider;
+    private final JsonQuranMetadataProvider jsonQuranMetadataProvider =
+            new JsonQuranMetadataProvider(new DefaultResourceLoader(), new ObjectMapper());
 
     @Test
     void returnsTheKnownAyahCountForASurah() {
