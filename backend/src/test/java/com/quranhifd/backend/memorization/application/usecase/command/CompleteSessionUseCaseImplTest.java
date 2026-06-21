@@ -1,7 +1,9 @@
 package com.quranhifd.backend.memorization.application.usecase.command;
 
+import com.quranhifd.backend.memorization.application.exception.PlanNotFoundException;
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
+import com.quranhifd.backend.memorization.application.service.MemorizationAccessPolicy;
 import com.quranhifd.backend.memorization.domain.model.Block;
 import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.model.Session;
@@ -20,18 +22,20 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class CompleteSessionUseCaseImplTest {
 
+    private final MemorizationAccessPolicy accessPolicy = mock(MemorizationAccessPolicy.class);
     private final SessionRepository sessionRepository = mock(SessionRepository.class);
     private final PlanRepository planRepository = mock(PlanRepository.class);
     private final StreakRepository streakRepository = mock(StreakRepository.class);
     private final QuranReferencePort quranReferencePort = mock(QuranReferencePort.class);
 
     private final CompleteSessionUseCaseImpl useCase = new CompleteSessionUseCaseImpl(
-            sessionRepository, planRepository, streakRepository, quranReferencePort);
+            accessPolicy, sessionRepository, planRepository, streakRepository, quranReferencePort);
 
     private static final List<SurahBoundary> BOUNDARIES = List.of(
             new SurahBoundary(1, 7),
@@ -49,15 +53,15 @@ class CompleteSessionUseCaseImplTest {
 
         Session session = completedSession(plan);
 
-        when(sessionRepository.findById(session.getId())).thenReturn(Optional.of(session));
-        when(planRepository.findById(plan.getId())).thenReturn(Optional.of(plan));
+        when(accessPolicy.requireOwnedSessionWithPlan(studentId, session.getId()))
+                .thenReturn(new MemorizationAccessPolicy.OwnedSession(session, plan));
         when(quranReferencePort.getAllSurahBoundaries()).thenReturn(List.of(
                 new SurahBoundaryData(1, 7),
                 new SurahBoundaryData(2, 5),
                 new SurahBoundaryData(3, 3)));
         when(streakRepository.findByStudentId(studentId)).thenReturn(Optional.empty());
 
-        useCase.execute(session.getId());
+        useCase.execute(studentId, session.getId());
 
         ArgumentCaptor<Streak> captor = ArgumentCaptor.forClass(Streak.class);
         verify(streakRepository).save(captor.capture());
@@ -77,19 +81,34 @@ class CompleteSessionUseCaseImplTest {
         Session session = completedSession(plan);
         Streak existing = Streak.reconstitute(studentId, 4, 4, LocalDate.now().minusDays(1));
 
-        when(sessionRepository.findById(session.getId())).thenReturn(Optional.of(session));
-        when(planRepository.findById(plan.getId())).thenReturn(Optional.of(plan));
+        when(accessPolicy.requireOwnedSessionWithPlan(studentId, session.getId()))
+                .thenReturn(new MemorizationAccessPolicy.OwnedSession(session, plan));
         when(quranReferencePort.getAllSurahBoundaries()).thenReturn(List.of(
                 new SurahBoundaryData(1, 7),
                 new SurahBoundaryData(2, 5),
                 new SurahBoundaryData(3, 3)));
         when(streakRepository.findByStudentId(studentId)).thenReturn(Optional.of(existing));
 
-        useCase.execute(session.getId());
+        useCase.execute(studentId, session.getId());
 
         ArgumentCaptor<Streak> captor = ArgumentCaptor.forClass(Streak.class);
         verify(streakRepository).save(captor.capture());
         assertEquals(5, captor.getValue().getCurrentStreak());
+    }
+
+    @Test
+    void rejectsSessionOwnedByAnotherStudent() {
+        StudentId attacker = new StudentId(UUID.randomUUID());
+        SessionId sessionId = new SessionId(UUID.randomUUID());
+
+        when(accessPolicy.requireOwnedSessionWithPlan(attacker, sessionId))
+                .thenThrow(new PlanNotFoundException(new PlanId(UUID.randomUUID())));
+
+        assertThrows(PlanNotFoundException.class, () -> useCase.execute(attacker, sessionId));
+
+        verify(streakRepository, never()).save(any());
+        verify(sessionRepository, never()).save(any());
+        verify(planRepository, never()).save(any());
     }
 
     /** A single-block session covering 1:1-1:3, advanced fully to COMPLETED. */

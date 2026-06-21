@@ -6,14 +6,15 @@ import com.quranhifd.backend.memorization.application.port.in.query.GetNextSessi
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
 import com.quranhifd.backend.memorization.application.port.out.model.AyahView;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
+import com.quranhifd.backend.memorization.application.service.MemorizationAccessPolicy;
 import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.model.Session;
-import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.service.SessionGenerator;
 import com.quranhifd.backend.memorization.domain.values.BlockId;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
+import com.quranhifd.backend.memorization.domain.values.StudentId;
 import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
 import org.springframework.stereotype.Service;
 
@@ -26,30 +27,29 @@ import java.util.function.Supplier;
 @Service
 public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
 
-    private final PlanRepository planRepository;
+    private final MemorizationAccessPolicy accessPolicy;
     private final SessionRepository sessionRepository;
     private final SessionGenerator sessionGenerator;
     private final QuranReferencePort quranReferencePort;
 
-    public GetNextSessionUseCaseImpl(PlanRepository planRepository,
+    public GetNextSessionUseCaseImpl(MemorizationAccessPolicy accessPolicy,
                                      SessionRepository sessionRepository,
                                      SessionGenerator sessionGenerator,
                                      QuranReferencePort quranReferencePort) {
-        this.planRepository = planRepository;
+        this.accessPolicy = accessPolicy;
         this.sessionRepository = sessionRepository;
         this.sessionGenerator = sessionGenerator;
         this.quranReferencePort = quranReferencePort;
     }
 
     @Override
-    public SessionResult execute(PlanId planId) {
+    public SessionResult execute(StudentId studentId, PlanId planId) {
+        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
+
         Optional<Session> active = sessionRepository.findActiveByPlanId(planId);
         if (active.isPresent()) {
             return toResult(active.get());
         }
-
-        Plan plan = planRepository.findById(planId)
-                .orElseThrow(() -> new com.quranhifd.backend.memorization.application.exception.PlanNotFoundException(planId));
 
         List<SurahBoundaryData> data = quranReferencePort.getAllSurahBoundaries();
         List<SurahBoundary> boundaries = data.stream()

@@ -4,27 +4,27 @@ import com.quranhifd.backend.memorization.application.dto.PlanProgressResult;
 import com.quranhifd.backend.memorization.application.port.in.query.GetPlanProgressUseCase;
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
+import com.quranhifd.backend.memorization.application.service.MemorizationAccessPolicy;
 import com.quranhifd.backend.memorization.domain.model.Plan;
-import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.ProgressStatus;
+import com.quranhifd.backend.memorization.domain.values.StudentId;
 import org.springframework.stereotype.Service;
 
 @Service
 public class GetPlanProgressUseCaseImpl implements GetPlanProgressUseCase {
 
-    private final PlanRepository planRepository;
+    private final MemorizationAccessPolicy accessPolicy;
     private final QuranReferencePort quranReferencePort;
 
-    public GetPlanProgressUseCaseImpl(PlanRepository planRepository, QuranReferencePort quranReferencePort) {
-        this.planRepository = planRepository;
+    public GetPlanProgressUseCaseImpl(MemorizationAccessPolicy accessPolicy, QuranReferencePort quranReferencePort) {
+        this.accessPolicy = accessPolicy;
         this.quranReferencePort = quranReferencePort;
     }
 
     @Override
-    public PlanProgressResult execute(PlanId planId) {
-        Plan plan = planRepository.findById(planId)
-                .orElseThrow(() -> new com.quranhifd.backend.memorization.application.exception.PlanNotFoundException(planId));
+    public PlanProgressResult execute(StudentId studentId, PlanId planId) {
+        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
 
         int memorized = (int) plan.getAyahStates().values().stream()
                 .filter(s -> s == ProgressStatus.MEMORIZED).count();

@@ -3,6 +3,7 @@ package com.quranhifd.backend.memorization.application.usecase.command;
 import com.quranhifd.backend.memorization.application.port.in.command.CompleteSessionUseCase;
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
+import com.quranhifd.backend.memorization.application.service.MemorizationAccessPolicy;
 import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.model.Streak;
@@ -22,15 +23,18 @@ import java.util.List;
 @Service
 public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
 
+    private final MemorizationAccessPolicy accessPolicy;
     private final SessionRepository sessionRepository;
     private final PlanRepository planRepository;
     private final StreakRepository streakRepository;
     private final QuranReferencePort quranReferencePort;
 
-    public CompleteSessionUseCaseImpl(SessionRepository sessionRepository,
+    public CompleteSessionUseCaseImpl(MemorizationAccessPolicy accessPolicy,
+                                      SessionRepository sessionRepository,
                                       PlanRepository planRepository,
                                       StreakRepository streakRepository,
                                       QuranReferencePort quranReferencePort) {
+        this.accessPolicy = accessPolicy;
         this.sessionRepository = sessionRepository;
         this.planRepository = planRepository;
         this.streakRepository = streakRepository;
@@ -39,12 +43,10 @@ public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
 
     @Override
     @Transactional
-    public void execute(SessionId sessionId) {
-        Session session = sessionRepository.findById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found: " + sessionId.id()));
-
-        Plan plan = planRepository.findById(session.getPlanId())
-                .orElseThrow(() -> new IllegalArgumentException("Plan not found"));
+    public void execute(StudentId studentId, SessionId sessionId) {
+        MemorizationAccessPolicy.OwnedSession owned = accessPolicy.requireOwnedSessionWithPlan(studentId, sessionId);
+        Session session = owned.session();
+        Plan plan = owned.plan();
 
         List<SurahBoundaryData> data = quranReferencePort.getAllSurahBoundaries();
         List<SurahBoundary> boundaries = data.stream()
@@ -57,7 +59,6 @@ public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
         sessionRepository.save(session);
         planRepository.save(plan);
 
-        StudentId studentId = plan.getStudentId();
         Streak streak = streakRepository.findByStudentId(studentId)
                 .orElseGet(() -> Streak.create(studentId));
         streak.recordCompletion(LocalDate.now());
