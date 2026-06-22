@@ -13,6 +13,7 @@ import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.service.SessionGenerator;
 import com.quranhifd.backend.memorization.domain.values.BlockId;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
+import com.quranhifd.backend.memorization.domain.values.ReciterId;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
@@ -48,7 +49,7 @@ public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
 
         Optional<Session> active = sessionRepository.findActiveByPlanId(planId);
         if (active.isPresent()) {
-            return toResult(active.get());
+            return toResult(active.get(), plan.getReciterId());
         }
 
         List<SurahBoundaryData> data = quranReferencePort.getAllSurahBoundaries();
@@ -62,13 +63,13 @@ public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
         Session session = sessionGenerator.generate(
                 plan, boundaries, sessionId, blockIdSupplier, LocalDateTime.now());
         session = sessionRepository.save(session);
-        return toResult(session);
+        return toResult(session, plan.getReciterId());
     }
 
-    private SessionResult toResult(Session session) {
+    private SessionResult toResult(Session session, ReciterId reciterId) {
         List<BlockResult> blockResults = session.getBlocks().stream()
                 .map(block -> {
-                    List<AyahView> views = quranReferencePort.getAyahsByRefs(block.getAyahRefs());
+                    List<AyahView> views = quranReferencePort.getAyahsByRefs(reciterId, block.getAyahRefs());
                     return new BlockResult(
                             block.getId().id(),
                             views,

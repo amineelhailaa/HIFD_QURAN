@@ -36,6 +36,7 @@ public class PlanMapper {
         return Plan.reconstitute(
                 new PlanId(entity.getId()),
                 new StudentId(entity.getStudentId()),
+                new ReciterId(entity.getReciterId()),
                 Direction.valueOf(entity.getDirection()),
                 new AyahsPerBlock(entity.getAyahsPerBlock()),
                 new BlocksPerSession(entity.getBlocksPerSession()),
@@ -51,6 +52,7 @@ public class PlanMapper {
         PlanEntity entity = new PlanEntity();
         entity.setId(plan.getId().id());
         entity.setStudentId(plan.getStudentId().value());
+        entity.setReciterId(plan.getReciterId().value());
         entity.setDirection(plan.getDirection().name());
         entity.setStatus(plan.getStatus().name());
         entity.setAyahsPerBlock(plan.getAyahsPerBlock().value());

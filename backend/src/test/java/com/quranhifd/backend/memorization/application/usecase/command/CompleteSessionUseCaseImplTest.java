@@ -47,7 +47,7 @@ class CompleteSessionUseCaseImplTest {
     void completingSessionRecordsStreakForToday() {
         StudentId studentId = new StudentId(UUID.randomUUID());
         Plan plan = Plan.create(
-                new PlanId(UUID.randomUUID()), studentId, Direction.FRONT_TO_BACK,
+                new PlanId(UUID.randomUUID()), studentId, new ReciterId(UUID.randomUUID()), Direction.FRONT_TO_BACK,
                 new AyahsPerBlock(3), new BlocksPerSession(2), BOUNDARIES,
                 LocalDateTime.of(2026, 6, 21, 10, 0));
 
@@ -74,7 +74,7 @@ class CompleteSessionUseCaseImplTest {
     void advancesExistingStreakOnConsecutiveDay() {
         StudentId studentId = new StudentId(UUID.randomUUID());
         Plan plan = Plan.create(
-                new PlanId(UUID.randomUUID()), studentId, Direction.FRONT_TO_BACK,
+                new PlanId(UUID.randomUUID()), studentId, new ReciterId(UUID.randomUUID()), Direction.FRONT_TO_BACK,
                 new AyahsPerBlock(3), new BlocksPerSession(2), BOUNDARIES,
                 LocalDateTime.of(2026, 6, 21, 10, 0));
 

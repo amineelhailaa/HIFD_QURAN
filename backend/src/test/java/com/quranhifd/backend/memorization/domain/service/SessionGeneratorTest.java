@@ -122,6 +122,7 @@ class SessionGeneratorTest {
         Plan plan = Plan.reconstitute(
                 new PlanId(UUID.randomUUID()),
                 new StudentId(UUID.randomUUID()),
+                new ReciterId(UUID.randomUUID()),
                 Direction.FRONT_TO_BACK,
                 new AyahsPerBlock(3),
                 new BlocksPerSession(2),
@@ -143,6 +144,7 @@ class SessionGeneratorTest {
         return Plan.create(
                 new PlanId(UUID.randomUUID()),
                 new StudentId(UUID.randomUUID()),
+                new ReciterId(UUID.randomUUID()),
                 direction,
                 new AyahsPerBlock(3),
                 new BlocksPerSession(2),
@@ -158,6 +160,7 @@ class SessionGeneratorTest {
         return Plan.reconstitute(
                 new PlanId(UUID.randomUUID()),
                 new StudentId(UUID.randomUUID()),
+                new ReciterId(UUID.randomUUID()),
                 direction,
                 new AyahsPerBlock(3),
                 new BlocksPerSession(2),

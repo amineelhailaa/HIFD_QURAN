@@ -10,6 +10,7 @@ import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.values.BlockId;
 import com.quranhifd.backend.memorization.domain.values.BlockPhase;
+import com.quranhifd.backend.memorization.domain.values.ReciterId;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 import org.springframework.stereotype.Service;
@@ -33,7 +34,9 @@ public class AdvanceBlockPhaseUseCaseImpl implements AdvanceBlockPhaseUseCase {
 
     @Override
     public BlockResult execute(StudentId studentId, SessionId sessionId, BlockId blockId, BlockPhase targetPhase) {
-        Session session = accessPolicy.requireOwnedSession(studentId, sessionId);
+        MemorizationAccessPolicy.OwnedSession owned = accessPolicy.requireOwnedSessionWithPlan(studentId, sessionId);
+        Session session = owned.session();
+        ReciterId reciterId = owned.plan().getReciterId();
 
         session.advanceBlock(blockId, targetPhase);
         session = sessionRepository.save(session);
@@ -43,7 +46,7 @@ public class AdvanceBlockPhaseUseCaseImpl implements AdvanceBlockPhaseUseCase {
                 .findFirst()
                 .orElseThrow();
 
-        List<AyahView> views = quranReferencePort.getAyahsByRefs(block.getAyahRefs());
+        List<AyahView> views = quranReferencePort.getAyahsByRefs(reciterId, block.getAyahRefs());
 
         return new BlockResult(
                 block.getId().id(),

@@ -2,6 +2,7 @@ package com.quranhifd.backend.memorization.application.usecase.command;
 
 import com.quranhifd.backend.memorization.application.dto.CreatePlanInput;
 import com.quranhifd.backend.memorization.application.exception.ActivePlanExistsException;
+import com.quranhifd.backend.memorization.application.exception.ReciterNotFoundException;
 import com.quranhifd.backend.memorization.application.port.in.command.CreatePlanUseCase;
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
@@ -37,6 +38,10 @@ public class CreatePlanUseCaseImpl implements CreatePlanUseCase {
     public PlanId execute(CreatePlanInput input) {
         StudentId studentId = new StudentId(input.studentId());
 
+        if (!quranReferencePort.reciterExists(input.reciterId())) {
+            throw new ReciterNotFoundException(input.reciterId());
+        }
+
         boolean hasActivePlan = planRepository.findAllByStudentId(studentId).stream()
                 .anyMatch(p -> p.getStatus() == PlanStatus.IN_PROGRESS);
         if (hasActivePlan) {
@@ -51,6 +56,7 @@ public class CreatePlanUseCaseImpl implements CreatePlanUseCase {
         Plan plan = Plan.create(
                 new PlanId(UUID.randomUUID()),
                 studentId,
+                new ReciterId(input.reciterId()),
                 input.direction(),
                 new AyahsPerBlock(input.ayahsPerBlock()),
                 new BlocksPerSession(input.blocksPerSession()),

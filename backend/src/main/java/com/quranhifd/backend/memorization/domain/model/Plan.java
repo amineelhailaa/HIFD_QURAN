@@ -14,6 +14,7 @@ public class Plan {
 
     private final PlanId id;
     private final StudentId studentId;
+    private final ReciterId reciterId;
     private final Direction direction;
     private final AyahsPerBlock ayahsPerBlock;
     private final BlocksPerSession blocksPerSession;
@@ -27,13 +28,14 @@ public class Plan {
      * Private all-args constructor — no computation, just field assignment.
      * Use {@link #create} for new plans or {@link #reconstitute} for persistence.
      */
-    private Plan(PlanId id, StudentId studentId, Direction direction,
+    private Plan(PlanId id, StudentId studentId, ReciterId reciterId, Direction direction,
                  AyahsPerBlock ayahsPerBlock, BlocksPerSession blocksPerSession,
                  AyahRef currentPosition, PlanStatus status,
                  Map<AyahRef, ProgressStatus> ayahStates,
                  long ayahStatesVersion, LocalDateTime createdAt) {
         this.id = Objects.requireNonNull(id, "id must not be null");
         this.studentId = Objects.requireNonNull(studentId, "studentId must not be null");
+        this.reciterId = Objects.requireNonNull(reciterId, "reciterId must not be null");
         this.direction = Objects.requireNonNull(direction, "direction must not be null");
         this.ayahsPerBlock = Objects.requireNonNull(ayahsPerBlock, "ayahsPerBlock must not be null");
         this.blocksPerSession = Objects.requireNonNull(blocksPerSession, "blocksPerSession must not be null");
@@ -52,25 +54,25 @@ public class Plan {
     /**
      * Create a brand-new plan. Computes the starting position from the boundaries.
      */
-    public static Plan create(PlanId id, StudentId studentId, Direction direction,
+    public static Plan create(PlanId id, StudentId studentId, ReciterId reciterId, Direction direction,
                               AyahsPerBlock ayahsPerBlock, BlocksPerSession blocksPerSession,
                               List<SurahBoundary> allSurahBoundaries,
                               LocalDateTime createdAt) {
         AyahRef start = startOfQuran(direction, allSurahBoundaries);
         AyahRef position = PositionComputer.compute(start, direction, Map.of(), allSurahBoundaries);
-        return new Plan(id, studentId, direction, ayahsPerBlock, blocksPerSession,
+        return new Plan(id, studentId, reciterId, direction, ayahsPerBlock, blocksPerSession,
                 position, PlanStatus.IN_PROGRESS, new HashMap<>(), 0L, createdAt);
     }
 
     /**
      * Reconstitute a plan from persistence. Trusts the stored state — no recomputation.
      */
-    public static Plan reconstitute(PlanId id, StudentId studentId, Direction direction,
+    public static Plan reconstitute(PlanId id, StudentId studentId, ReciterId reciterId, Direction direction,
                                     AyahsPerBlock ayahsPerBlock, BlocksPerSession blocksPerSession,
                                     AyahRef currentPosition, PlanStatus status,
                                     Map<AyahRef, ProgressStatus> ayahStates,
                                     long ayahStatesVersion, LocalDateTime createdAt) {
-        return new Plan(id, studentId, direction, ayahsPerBlock, blocksPerSession,
+        return new Plan(id, studentId, reciterId, direction, ayahsPerBlock, blocksPerSession,
                 currentPosition, status, ayahStates, ayahStatesVersion, createdAt);
     }
 
@@ -187,6 +189,7 @@ public class Plan {
 
     public PlanId getId() { return id; }
     public StudentId getStudentId() { return studentId; }
+    public ReciterId getReciterId() { return reciterId; }
     public Direction getDirection() { return direction; }
     public AyahsPerBlock getAyahsPerBlock() { return ayahsPerBlock; }
     public BlocksPerSession getBlocksPerSession() { return blocksPerSession; }

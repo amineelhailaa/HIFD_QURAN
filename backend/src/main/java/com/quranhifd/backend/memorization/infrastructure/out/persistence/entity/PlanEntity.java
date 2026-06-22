@@ -18,6 +18,9 @@ public class PlanEntity {
     @Column(name = "student_id", nullable = false)
     private UUID studentId;
 
+    @Column(name = "reciter_id", nullable = false)
+    private UUID reciterId;
+
     @Column(nullable = false)
     private String direction;
 
@@ -46,6 +49,8 @@ public class PlanEntity {
     public void setId(UUID id) { this.id = id; }
     public UUID getStudentId() { return studentId; }
     public void setStudentId(UUID studentId) { this.studentId = studentId; }
+    public UUID getReciterId() { return reciterId; }
+    public void setReciterId(UUID reciterId) { this.reciterId = reciterId; }
     public String getDirection() { return direction; }
     public void setDirection(String direction) { this.direction = direction; }
     public String getStatus() { return status; }
