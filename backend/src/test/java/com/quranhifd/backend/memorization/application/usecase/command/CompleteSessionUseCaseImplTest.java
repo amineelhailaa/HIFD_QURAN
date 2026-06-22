@@ -10,6 +10,7 @@ import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.model.Streak;
 import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
+import com.quranhifd.backend.memorization.domain.repository.StreakActivityLogRepository;
 import com.quranhifd.backend.memorization.domain.repository.StreakRepository;
 import com.quranhifd.backend.memorization.domain.values.*;
 import org.junit.jupiter.api.Test;
@@ -32,10 +33,11 @@ class CompleteSessionUseCaseImplTest {
     private final SessionRepository sessionRepository = mock(SessionRepository.class);
     private final PlanRepository planRepository = mock(PlanRepository.class);
     private final StreakRepository streakRepository = mock(StreakRepository.class);
+    private final StreakActivityLogRepository streakActivityLogRepository = mock(StreakActivityLogRepository.class);
     private final QuranReferencePort quranReferencePort = mock(QuranReferencePort.class);
 
     private final CompleteSessionUseCaseImpl useCase = new CompleteSessionUseCaseImpl(
-            accessPolicy, sessionRepository, planRepository, streakRepository, quranReferencePort);
+            accessPolicy, sessionRepository, planRepository, streakRepository, streakActivityLogRepository, quranReferencePort);
 
     private static final List<SurahBoundary> BOUNDARIES = List.of(
             new SurahBoundary(1, 7),
@@ -68,6 +70,7 @@ class CompleteSessionUseCaseImplTest {
         Streak saved = captor.getValue();
         assertEquals(1, saved.getCurrentStreak());
         assertEquals(LocalDate.now(), saved.getLastActiveDate());
+        verify(streakActivityLogRepository).recordActivity(studentId, LocalDate.now());
     }
 
     @Test
@@ -94,6 +97,7 @@ class CompleteSessionUseCaseImplTest {
         ArgumentCaptor<Streak> captor = ArgumentCaptor.forClass(Streak.class);
         verify(streakRepository).save(captor.capture());
         assertEquals(5, captor.getValue().getCurrentStreak());
+        verify(streakActivityLogRepository).recordActivity(studentId, LocalDate.now());
     }
 
     @Test
