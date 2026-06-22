@@ -5,15 +5,18 @@ import com.quranhifd.backend.quran.application.dto.AyahResult;
 import com.quranhifd.backend.quran.application.dto.ReciterResult;
 import com.quranhifd.backend.quran.application.dto.SurahDetailsResult;
 import com.quranhifd.backend.quran.application.dto.SurahSummaryResult;
+import com.quranhifd.backend.quran.application.exception.AyahNotFoundException;
 import com.quranhifd.backend.quran.application.exception.SurahNotFoundException;
 import com.quranhifd.backend.quran.application.port.in.FetchAyahAudioUrlUseCase;
+import com.quranhifd.backend.quran.application.port.in.GetAyahByReferenceUseCase;
 import com.quranhifd.backend.quran.application.port.in.GetAyahUseCase;
 import com.quranhifd.backend.quran.application.port.in.GetSurahDetailsUseCase;
+import com.quranhifd.backend.quran.application.port.in.ListAudioProvidersUseCase;
+import com.quranhifd.backend.quran.application.port.in.ListAyahsByPageUseCase;
 import com.quranhifd.backend.quran.application.port.in.ListRecitersUseCase;
 import com.quranhifd.backend.quran.application.port.in.ListSurahsUseCase;
-import com.quranhifd.backend.quran.domain.values.AyahId;
-import com.quranhifd.backend.quran.domain.values.ReciterId;
-import com.quranhifd.backend.quran.domain.values.SurahRank;
+import com.quranhifd.backend.quran.application.port.in.SearchAyahsUseCase;
+import com.quranhifd.backend.quran.domain.values.*;
 import com.quranhifd.backend.quran.infrastructure.in.web.exception.QuranExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,8 +30,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -40,7 +42,11 @@ class QuranControllerTest {
     private final ListSurahsUseCase listSurahsUseCase = mock(ListSurahsUseCase.class);
     private final GetSurahDetailsUseCase getSurahDetailsUseCase = mock(GetSurahDetailsUseCase.class);
     private final GetAyahUseCase getAyahUseCase = mock(GetAyahUseCase.class);
+    private final GetAyahByReferenceUseCase getAyahByReferenceUseCase = mock(GetAyahByReferenceUseCase.class);
+    private final ListAyahsByPageUseCase listAyahsByPageUseCase = mock(ListAyahsByPageUseCase.class);
+    private final SearchAyahsUseCase searchAyahsUseCase = mock(SearchAyahsUseCase.class);
     private final ListRecitersUseCase listRecitersUseCase = mock(ListRecitersUseCase.class);
+    private final ListAudioProvidersUseCase listAudioProvidersUseCase = mock(ListAudioProvidersUseCase.class);
     private final FetchAyahAudioUrlUseCase fetchAyahAudioUrlUseCase = mock(FetchAyahAudioUrlUseCase.class);
 
     private MockMvc mockMvc;
@@ -51,7 +57,11 @@ class QuranControllerTest {
                 listSurahsUseCase,
                 getSurahDetailsUseCase,
                 getAyahUseCase,
+                getAyahByReferenceUseCase,
+                listAyahsByPageUseCase,
+                searchAyahsUseCase,
                 listRecitersUseCase,
+                listAudioProvidersUseCase,
                 fetchAyahAudioUrlUseCase,
                 "ar.alafasy"
         );
@@ -158,5 +168,86 @@ class QuranControllerTest {
         mockMvc.perform(get("/api/v1/quran/ayahs/" + ayahId + "/audio"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("AYAH_NOT_FOUND"));
+    }
+
+    @Test
+    void getAyahByReferenceReturnsDetails() throws Exception {
+        var summary = new SurahSummaryResult(UUID.randomUUID(), 2, "Al-Baqarah", 286);
+        var ayah = new AyahResult(UUID.randomUUID(), summary.id(), 255, "content", 42);
+        when(getAyahByReferenceUseCase.execute(new SurahRank(2), new AyahRankInSurah(255)))
+                .thenReturn(new AyahDetailsResult(ayah, summary));
+
+        mockMvc.perform(get("/api/v1/quran/surahs/2/ayahs/255"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ayah.rankInSurah").value(255))
+                .andExpect(jsonPath("$.surah.name").value("Al-Baqarah"));
+    }
+
+    @Test
+    void getAyahByReferenceReturns404WhenMissing() throws Exception {
+        when(getAyahByReferenceUseCase.execute(new SurahRank(2), new AyahRankInSurah(300)))
+                .thenThrow(new AyahNotFoundException(new SurahRank(2), new AyahRankInSurah(300)));
+
+        mockMvc.perform(get("/api/v1/quran/surahs/2/ayahs/300"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("AYAH_NOT_FOUND"));
+    }
+
+    @Test
+    void getAyahByReferenceReturns400WhenSurahRankOutOfRange() throws Exception {
+        mockMvc.perform(get("/api/v1/quran/surahs/200/ayahs/1"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+    }
+
+    @Test
+    void listAyahsByPageReturnsArray() throws Exception {
+        var ayah = new AyahResult(UUID.randomUUID(), UUID.randomUUID(), 1, "content", 1);
+        when(listAyahsByPageUseCase.execute(new PageNumber(1)))
+                .thenReturn(List.of(ayah));
+
+        mockMvc.perform(get("/api/v1/quran/pages/1/ayahs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].pageNumber").value(1));
+    }
+
+    @Test
+    void listAyahsByPageReturns400WhenPageOutOfRange() throws Exception {
+        mockMvc.perform(get("/api/v1/quran/pages/700/ayahs"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
+    }
+
+    @Test
+    void searchAyahsReturnsPagedShape() throws Exception {
+        var ayah = new AyahResult(UUID.randomUUID(), UUID.randomUUID(), 1, "the noble content", 1);
+        when(searchAyahsUseCase.execute(eq("noble"), isNull(), eq(0), eq(10)))
+                .thenReturn(new PageImpl<>(List.of(ayah), PageRequest.of(0, 10), 1));
+
+        mockMvc.perform(get("/api/v1/quran/search?q=noble"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].content").value("the noble content"))
+                .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    void searchAyahsFiltersBySurahRank() throws Exception {
+        var ayah = new AyahResult(UUID.randomUUID(), UUID.randomUUID(), 5, "content", 1);
+        when(searchAyahsUseCase.execute(eq("noble"), eq(2), eq(0), eq(10)))
+                .thenReturn(new PageImpl<>(List.of(ayah), PageRequest.of(0, 10), 1));
+
+        mockMvc.perform(get("/api/v1/quran/search?q=noble&surahRank=2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].rankInSurah").value(5));
+    }
+
+    @Test
+    void searchAyahsReturns400WhenQueryBlank() throws Exception {
+        when(searchAyahsUseCase.execute(any(), any(), anyInt(), anyInt()))
+                .thenThrow(new IllegalArgumentException("search query must not be blank"));
+
+        mockMvc.perform(get("/api/v1/quran/search?q=%20"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
     }
 }
