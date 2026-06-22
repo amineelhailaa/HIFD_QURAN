@@ -22,6 +22,11 @@ public class MemorizationUseCaseConfiguration {
     // --- Services ---
 
     @Bean
+    public SessionGenerator sessionGenerator() {
+        return new SessionGenerator();
+    }
+
+    @Bean
     public MemorizationAccessPolicy memorizationAccessPolicy(
             PlanRepository planRepository,
             SessionRepository sessionRepository) {
