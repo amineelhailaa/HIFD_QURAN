@@ -10,6 +10,9 @@ import com.quranhifd.backend.quran.domain.model.Surah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,13 +32,17 @@ public class GetSurahDetailsUseCaseImpl implements GetSurahDetailsUseCase {
     }
 
     @Override
-    public SurahDetailsResult execute(SurahRank surahRank) {
+    public SurahDetailsResult execute(SurahRank surahRank, Pageable pageable) {
         Surah surah = surahRepository.findByRank(surahRank)
                 .orElseThrow(() -> new SurahNotFoundException(surahRank));
-        List<AyahResult> ayahs = ayahRepository.findBySurahId(surah.getSurahId())
+        List<AyahResult> allAyahs = ayahRepository.findBySurahId(surah.getSurahId())
                 .stream()
                 .map(this::toAyahResult)
                 .toList();
+
+        int from = (int) Math.min(pageable.getOffset(), allAyahs.size());
+        int to = Math.min(from + pageable.getPageSize(), allAyahs.size());
+        Page<AyahResult> ayahs = new PageImpl<>(allAyahs.subList(from, to), pageable, allAyahs.size());
 
         return new SurahDetailsResult(toSurahSummary(surah), ayahs);
     }

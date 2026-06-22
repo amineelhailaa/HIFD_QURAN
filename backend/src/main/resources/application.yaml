@@ -21,6 +21,7 @@ spring:
 
 audio:
   provider: islamic-network
+  default-reciter: ar.alafasy
 
 server:
   port: 8080

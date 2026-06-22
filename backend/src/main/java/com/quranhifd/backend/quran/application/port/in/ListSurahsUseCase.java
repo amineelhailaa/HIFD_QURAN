@@ -1,9 +1,9 @@
 package com.quranhifd.backend.quran.application.port.in;
 
 import com.quranhifd.backend.quran.application.dto.SurahSummaryResult;
-
-import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 public interface ListSurahsUseCase {
-    List<SurahSummaryResult> execute();
+    Page<SurahSummaryResult> execute(Pageable pageable);
 }
