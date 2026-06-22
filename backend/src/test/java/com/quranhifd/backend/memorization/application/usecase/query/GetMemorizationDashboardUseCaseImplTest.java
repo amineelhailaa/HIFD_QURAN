@@ -1,10 +1,6 @@
 package com.quranhifd.backend.memorization.application.usecase.query;
 
-import com.quranhifd.backend.memorization.application.dto.DashboardResult;
-import com.quranhifd.backend.memorization.application.dto.PlanProgressResult;
-import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
-import com.quranhifd.backend.memorization.application.dto.SessionResult;
-import com.quranhifd.backend.memorization.application.dto.StreakResult;
+import com.quranhifd.backend.memorization.application.dto.*;
 import com.quranhifd.backend.memorization.application.port.in.query.GetActivePlanUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.GetActiveSessionUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.GetPlanProgressUseCase;
@@ -24,10 +20,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class GetMemorizationDashboardUseCaseImplTest {
 

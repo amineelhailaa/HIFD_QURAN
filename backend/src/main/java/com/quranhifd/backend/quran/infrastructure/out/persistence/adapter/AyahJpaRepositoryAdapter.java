@@ -2,11 +2,7 @@ package com.quranhifd.backend.quran.infrastructure.out.persistence.adapter;
 
 import com.quranhifd.backend.quran.domain.model.Ayah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
-import com.quranhifd.backend.quran.domain.values.AyahId;
-import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
-import com.quranhifd.backend.quran.domain.values.PageNumber;
-import com.quranhifd.backend.quran.domain.values.SurahId;
-import com.quranhifd.backend.quran.domain.values.SurahRank;
+import com.quranhifd.backend.quran.domain.values.*;
 import com.quranhifd.backend.quran.infrastructure.out.persistence.jpa.AyahJpaRepository;
 import com.quranhifd.backend.quran.infrastructure.out.persistence.mapper.AyahMapper;
 import org.springframework.data.domain.PageRequest;

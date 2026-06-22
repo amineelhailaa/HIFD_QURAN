@@ -1,7 +1,6 @@
 package com.quranhifd.backend.memorization.application.usecase.command;
 
 import com.quranhifd.backend.memorization.application.dto.CreatePlanInput;
-import com.quranhifd.backend.memorization.application.exception.ActivePlanExistsException;
 import com.quranhifd.backend.memorization.application.exception.ReciterNotFoundException;
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
@@ -19,10 +18,7 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class CreatePlanUseCaseImplTest {
 

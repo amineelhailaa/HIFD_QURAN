@@ -9,7 +9,8 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class AdminListStudentPlansUseCaseImplTest {
     private final ListStudentPlansUseCase listStudentPlansUseCase = mock(ListStudentPlansUseCase.class);

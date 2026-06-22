@@ -1,11 +1,7 @@
 package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
 import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
-import com.quranhifd.backend.memorization.application.dto.DashboardResult;
-import com.quranhifd.backend.memorization.application.dto.PlanProgressResult;
-import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
-import com.quranhifd.backend.memorization.application.dto.SessionResult;
-import com.quranhifd.backend.memorization.application.dto.StreakResult;
+import com.quranhifd.backend.memorization.application.dto.*;
 import com.quranhifd.backend.memorization.application.port.in.query.GetMemorizationDashboardUseCase;
 import com.quranhifd.backend.memorization.domain.values.Direction;
 import com.quranhifd.backend.memorization.domain.values.PlanStatus;

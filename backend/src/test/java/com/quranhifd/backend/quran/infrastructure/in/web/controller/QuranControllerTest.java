@@ -1,21 +1,9 @@
 package com.quranhifd.backend.quran.infrastructure.in.web.controller;
 
-import com.quranhifd.backend.quran.application.dto.AyahDetailsResult;
-import com.quranhifd.backend.quran.application.dto.AyahResult;
-import com.quranhifd.backend.quran.application.dto.ReciterResult;
-import com.quranhifd.backend.quran.application.dto.SurahDetailsResult;
-import com.quranhifd.backend.quran.application.dto.SurahSummaryResult;
+import com.quranhifd.backend.quran.application.dto.*;
 import com.quranhifd.backend.quran.application.exception.AyahNotFoundException;
 import com.quranhifd.backend.quran.application.exception.SurahNotFoundException;
-import com.quranhifd.backend.quran.application.port.in.FetchAyahAudioUrlUseCase;
-import com.quranhifd.backend.quran.application.port.in.GetAyahByReferenceUseCase;
-import com.quranhifd.backend.quran.application.port.in.GetAyahUseCase;
-import com.quranhifd.backend.quran.application.port.in.GetSurahDetailsUseCase;
-import com.quranhifd.backend.quran.application.port.in.ListAudioProvidersUseCase;
-import com.quranhifd.backend.quran.application.port.in.ListAyahsByPageUseCase;
-import com.quranhifd.backend.quran.application.port.in.ListRecitersUseCase;
-import com.quranhifd.backend.quran.application.port.in.ListSurahsUseCase;
-import com.quranhifd.backend.quran.application.port.in.SearchAyahsUseCase;
+import com.quranhifd.backend.quran.application.port.in.*;
 import com.quranhifd.backend.quran.domain.values.*;
 import com.quranhifd.backend.quran.infrastructure.in.web.exception.QuranExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;

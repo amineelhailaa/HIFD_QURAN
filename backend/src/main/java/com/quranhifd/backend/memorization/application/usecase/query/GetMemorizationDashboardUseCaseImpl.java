@@ -1,15 +1,7 @@
 package com.quranhifd.backend.memorization.application.usecase.query;
 
-import com.quranhifd.backend.memorization.application.dto.DashboardResult;
-import com.quranhifd.backend.memorization.application.dto.PlanProgressResult;
-import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
-import com.quranhifd.backend.memorization.application.dto.SessionResult;
-import com.quranhifd.backend.memorization.application.dto.StreakResult;
-import com.quranhifd.backend.memorization.application.port.in.query.GetActivePlanUseCase;
-import com.quranhifd.backend.memorization.application.port.in.query.GetActiveSessionUseCase;
-import com.quranhifd.backend.memorization.application.port.in.query.GetMemorizationDashboardUseCase;
-import com.quranhifd.backend.memorization.application.port.in.query.GetPlanProgressUseCase;
-import com.quranhifd.backend.memorization.application.port.in.query.GetStudentStreakUseCase;
+import com.quranhifd.backend.memorization.application.dto.*;
+import com.quranhifd.backend.memorization.application.port.in.query.*;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 import org.springframework.stereotype.Service;

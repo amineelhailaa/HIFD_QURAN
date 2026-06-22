@@ -1,11 +1,7 @@
 package com.quranhifd.backend.quran.domain.repository;
 
 import com.quranhifd.backend.quran.domain.model.Ayah;
-import com.quranhifd.backend.quran.domain.values.AyahId;
-import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
-import com.quranhifd.backend.quran.domain.values.PageNumber;
-import com.quranhifd.backend.quran.domain.values.SurahId;
-import com.quranhifd.backend.quran.domain.values.SurahRank;
+import com.quranhifd.backend.quran.domain.values.*;
 
 import java.util.List;
 import java.util.Optional;

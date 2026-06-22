@@ -8,11 +8,7 @@ import com.quranhifd.backend.memorization.application.service.MemorizationAccess
 import com.quranhifd.backend.memorization.domain.model.Block;
 import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
-import com.quranhifd.backend.memorization.domain.values.BlockId;
-import com.quranhifd.backend.memorization.domain.values.BlockPhase;
-import com.quranhifd.backend.memorization.domain.values.ReciterId;
-import com.quranhifd.backend.memorization.domain.values.SessionId;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
+import com.quranhifd.backend.memorization.domain.values.*;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
