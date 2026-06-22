@@ -166,6 +166,10 @@ public class Plan {
         this.status = nextPosition == null ? PlanStatus.COMPLETED : PlanStatus.IN_PROGRESS;
     }
 
+    public void archive() {
+        this.status = PlanStatus.ARCHIVED;
+    }
+
     private boolean isPast(AyahRef walker, AyahRef target) {
         if (direction == Direction.FRONT_TO_BACK) {
             if (walker.surahRank() > target.surahRank()) return true;

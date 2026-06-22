@@ -1,19 +1,17 @@
 package com.quranhifd.backend.memorization.application.usecase.query;
 
-import com.quranhifd.backend.memorization.application.dto.BlockResult;
 import com.quranhifd.backend.memorization.application.dto.SessionResult;
 import com.quranhifd.backend.memorization.application.port.in.query.GetNextSessionUseCase;
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
-import com.quranhifd.backend.memorization.application.port.out.model.AyahView;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
 import com.quranhifd.backend.memorization.application.service.MemorizationAccessPolicy;
+import com.quranhifd.backend.memorization.application.service.SessionResultAssembler;
 import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.service.SessionGenerator;
 import com.quranhifd.backend.memorization.domain.values.BlockId;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
-import com.quranhifd.backend.memorization.domain.values.ReciterId;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
@@ -32,15 +30,18 @@ public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
     private final SessionRepository sessionRepository;
     private final SessionGenerator sessionGenerator;
     private final QuranReferencePort quranReferencePort;
+    private final SessionResultAssembler sessionResultAssembler;
 
     public GetNextSessionUseCaseImpl(MemorizationAccessPolicy accessPolicy,
                                      SessionRepository sessionRepository,
                                      SessionGenerator sessionGenerator,
-                                     QuranReferencePort quranReferencePort) {
+                                     QuranReferencePort quranReferencePort,
+                                     SessionResultAssembler sessionResultAssembler) {
         this.accessPolicy = accessPolicy;
         this.sessionRepository = sessionRepository;
         this.sessionGenerator = sessionGenerator;
         this.quranReferencePort = quranReferencePort;
+        this.sessionResultAssembler = sessionResultAssembler;
     }
 
     @Override
@@ -49,7 +50,7 @@ public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
 
         Optional<Session> active = sessionRepository.findActiveByPlanId(planId);
         if (active.isPresent()) {
-            return toResult(active.get(), plan.getReciterId());
+            return sessionResultAssembler.toResult(active.get(), plan.getReciterId());
         }
 
         List<SurahBoundaryData> data = quranReferencePort.getAllSurahBoundaries();
@@ -63,28 +64,6 @@ public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
         Session session = sessionGenerator.generate(
                 plan, boundaries, sessionId, blockIdSupplier, LocalDateTime.now());
         session = sessionRepository.save(session);
-        return toResult(session, plan.getReciterId());
-    }
-
-    private SessionResult toResult(Session session, ReciterId reciterId) {
-        List<BlockResult> blockResults = session.getBlocks().stream()
-                .map(block -> {
-                    List<AyahView> views = quranReferencePort.getAyahsByRefs(reciterId, block.getAyahRefs());
-                    return new BlockResult(
-                            block.getId().id(),
-                            views,
-                            block.getPhase(),
-                            block.getOrder(),
-                            block.isLast(session.getBlocks().size())
-                    );
-                })
-                .toList();
-
-        return new SessionResult(
-                session.getId().id(),
-                session.getPlanId().id(),
-                session.getStatus(),
-                blockResults
-        );
+        return sessionResultAssembler.toResult(session, plan.getReciterId());
     }
 }
