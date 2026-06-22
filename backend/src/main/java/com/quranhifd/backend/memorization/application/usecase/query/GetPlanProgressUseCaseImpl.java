@@ -9,9 +9,7 @@ import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.ProgressStatus;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
-@Service
 public class GetPlanProgressUseCaseImpl implements GetPlanProgressUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;

@@ -4,11 +4,9 @@ import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
 import com.quranhifd.backend.memorization.application.port.in.query.AdminListStudentPlansUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.ListStudentPlansUseCase;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public class AdminListStudentPlansUseCaseImpl implements AdminListStudentPlansUseCase {
     private final ListStudentPlansUseCase listStudentPlansUseCase;
 

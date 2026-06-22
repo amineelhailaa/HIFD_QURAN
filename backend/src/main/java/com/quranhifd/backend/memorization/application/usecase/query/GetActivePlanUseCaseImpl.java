@@ -5,11 +5,9 @@ import com.quranhifd.backend.memorization.application.port.in.query.GetActivePla
 import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.values.PlanStatus;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
-@Service
 public class GetActivePlanUseCaseImpl implements GetActivePlanUseCase {
 
     private final PlanRepository planRepository;

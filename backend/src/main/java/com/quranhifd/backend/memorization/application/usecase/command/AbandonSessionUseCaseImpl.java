@@ -6,10 +6,7 @@ import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-@Service
 public class AbandonSessionUseCaseImpl implements AbandonSessionUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -21,7 +18,6 @@ public class AbandonSessionUseCaseImpl implements AbandonSessionUseCase {
     }
 
     @Override
-    @Transactional
     public void execute(StudentId studentId, SessionId sessionId) {
         Session session = accessPolicy.requireOwnedSession(studentId, sessionId);
         sessionRepository.delete(session);

@@ -11,9 +11,7 @@ import com.quranhifd.backend.quran.domain.model.Surah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
 import com.quranhifd.backend.quran.domain.values.AyahId;
-import org.springframework.stereotype.Service;
 
-@Service
 public class GetAyahUseCaseImpl implements GetAyahUseCase {
 
     private final AyahRepository ayahRepository;

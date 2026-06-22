@@ -4,11 +4,9 @@ import com.quranhifd.backend.memorization.application.dto.*;
 import com.quranhifd.backend.memorization.application.port.in.query.*;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
-@Service
 public class GetMemorizationDashboardUseCaseImpl implements GetMemorizationDashboardUseCase {
 
     private final GetActivePlanUseCase getActivePlanUseCase;

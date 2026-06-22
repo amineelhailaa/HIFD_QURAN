@@ -5,11 +5,9 @@ import com.quranhifd.backend.memorization.application.port.in.query.GetStudentSt
 import com.quranhifd.backend.memorization.domain.model.Streak;
 import com.quranhifd.backend.memorization.domain.repository.StreakRepository;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 
-@Service
 public class GetStudentStreakUseCaseImpl implements GetStudentStreakUseCase {
 
     private final StreakRepository streakRepository;

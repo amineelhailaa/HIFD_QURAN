@@ -5,11 +5,9 @@ import com.quranhifd.backend.quran.application.port.in.ListAyahsByPageUseCase;
 import com.quranhifd.backend.quran.domain.model.Ayah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.values.PageNumber;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public class ListAyahsByPageUseCaseImpl implements ListAyahsByPageUseCase {
 
     private final AyahRepository ayahRepository;

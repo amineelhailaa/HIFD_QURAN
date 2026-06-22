@@ -5,9 +5,7 @@ import com.quranhifd.backend.memorization.application.port.in.query.AdminGetStud
 import com.quranhifd.backend.memorization.application.port.in.query.GetPlanProgressUseCase;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
-@Service
 public class AdminGetStudentProgressUseCaseImpl implements AdminGetStudentProgressUseCase {
     private final GetPlanProgressUseCase getPlanProgressUseCase;
 

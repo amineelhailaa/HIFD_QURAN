@@ -4,30 +4,32 @@ import com.quranhifd.backend.memorization.application.exception.QuranReferenceNo
 import com.quranhifd.backend.memorization.application.port.out.model.AyahView;
 import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.memorization.domain.values.ReciterId;
-import com.quranhifd.backend.quran.application.port.out.AyahAudioUrlResolver;
+import com.quranhifd.backend.quran.application.port.out.AyahAudioReferencePort;
+import com.quranhifd.backend.quran.application.port.out.ReciterLookupPort;
 import com.quranhifd.backend.quran.application.port.out.SurahQueryPort;
-import com.quranhifd.backend.quran.application.port.out.model.AyahProjection;
-import com.quranhifd.backend.quran.domain.repository.ReciterRepository;
 import org.junit.jupiter.api.Test;
 
+import com.quranhifd.backend.quran.application.port.out.model.AyahProjection;
 import java.net.URI;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
+import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
 class QuranReferenceAdapterTest {
 
     private final SurahQueryPort surahQueryPort = mock(SurahQueryPort.class);
-    private final ReciterRepository reciterRepository = mock(ReciterRepository.class);
-    private final AyahAudioUrlResolver audioUrlResolver = mock(AyahAudioUrlResolver.class);
+    private final ReciterLookupPort reciterLookupPort = mock(ReciterLookupPort.class);
+    private final AyahAudioReferencePort audioReferencePort = mock(AyahAudioReferencePort.class);
     private final QuranReferenceAdapter adapter =
-            new QuranReferenceAdapter(surahQueryPort, reciterRepository, audioUrlResolver);
+            new QuranReferenceAdapter(surahQueryPort, reciterLookupPort, audioReferencePort);
 
     private final ReciterId reciterId = new ReciterId(UUID.randomUUID());
 
@@ -37,7 +39,7 @@ class QuranReferenceAdapterTest {
         when(surahQueryPort.getAyahsBySurahRankAndRanks(1, List.of(1)))
                 .thenReturn(List.of(new AyahProjection("Al-Fatiha", "Bismillah")));
         URI audio = URI.create("https://cdn.example/1/1.mp3");
-        when(audioUrlResolver.resolve(any(), any(), any())).thenReturn(Optional.of(audio));
+        when(audioReferencePort.resolve(any(), anyInt(), anyInt())).thenReturn(Optional.of(audio));
 
         List<AyahView> result = adapter.getAyahsByRefs(reciterId, List.of(ref));
 
@@ -61,9 +63,9 @@ class QuranReferenceAdapterTest {
     }
 
     @Test
-    void reciterExistsReflectsRepository() {
+    void reciterExistsReflectsPort() {
         UUID id = UUID.randomUUID();
-        when(reciterRepository.findById(any())).thenReturn(Optional.empty());
+        when(reciterLookupPort.existsById(any())).thenReturn(false);
         assertEquals(false, adapter.reciterExists(id));
     }
 }

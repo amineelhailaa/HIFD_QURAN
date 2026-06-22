@@ -9,11 +9,9 @@ import com.quranhifd.backend.memorization.domain.model.Block;
 import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.values.*;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public class AdvanceBlockPhaseUseCaseImpl implements AdvanceBlockPhaseUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;

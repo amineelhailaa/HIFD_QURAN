@@ -11,13 +11,10 @@ import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
-@Service
 public class ResetPlanUseCaseImpl implements ResetPlanUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -36,7 +33,6 @@ public class ResetPlanUseCaseImpl implements ResetPlanUseCase {
     }
 
     @Override
-    @Transactional
     public void execute(StudentId studentId, PlanId planId) {
         Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
 

@@ -3,12 +3,10 @@ package com.quranhifd.backend.memorization.application.usecase.query;
 import com.quranhifd.backend.memorization.application.port.in.query.GetStreakHistoryUseCase;
 import com.quranhifd.backend.memorization.domain.repository.StreakActivityLogRepository;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.List;
 
-@Service
 public class GetStreakHistoryUseCaseImpl implements GetStreakHistoryUseCase {
 
     private final StreakActivityLogRepository repository;

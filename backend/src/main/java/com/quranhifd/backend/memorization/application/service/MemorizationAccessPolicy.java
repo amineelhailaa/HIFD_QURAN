@@ -9,9 +9,7 @@ import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
-@Service
 public class MemorizationAccessPolicy {
 
     private final PlanRepository planRepository;

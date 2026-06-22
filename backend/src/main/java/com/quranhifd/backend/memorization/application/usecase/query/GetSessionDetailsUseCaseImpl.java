@@ -6,9 +6,7 @@ import com.quranhifd.backend.memorization.application.service.MemorizationAccess
 import com.quranhifd.backend.memorization.application.service.SessionResultAssembler;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
-@Service
 public class GetSessionDetailsUseCaseImpl implements GetSessionDetailsUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;

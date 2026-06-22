@@ -6,7 +6,6 @@ import com.quranhifd.backend.memorization.application.port.out.QuranReferencePor
 import com.quranhifd.backend.memorization.application.port.out.model.AyahView;
 import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.values.ReciterId;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
@@ -15,7 +14,6 @@ import java.util.List;
  * aggregate, resolving each block's ayah content/audio through the plan's reciter.
  * Shared by the next/active/details session query use cases.
  */
-@Service
 public class SessionResultAssembler {
 
     private final QuranReferencePort quranReferencePort;

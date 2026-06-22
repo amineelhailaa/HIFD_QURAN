@@ -8,15 +8,12 @@ import com.quranhifd.backend.quran.application.port.out.model.ReciterAudioMappin
 import com.quranhifd.backend.quran.domain.model.Reciter;
 import com.quranhifd.backend.quran.domain.repository.ReciterRepository;
 import com.quranhifd.backend.quran.domain.values.ReciterId;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-@Service
 public class SeedRecitersUseCaseImpl implements SeedRecitersUseCase {
 
     private final ProviderReciterCatalogSource providerReciterCatalogSource;
@@ -34,7 +31,6 @@ public class SeedRecitersUseCaseImpl implements SeedRecitersUseCase {
     }
 
     @Override
-    @Transactional
     public void execute() {
         List<ProviderReciterSeedData> providerReciters =
                 providerReciterCatalogSource.fetchProviderReciters();

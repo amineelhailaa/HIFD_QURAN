@@ -14,14 +14,11 @@ import com.quranhifd.backend.memorization.domain.repository.StreakRepository;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Service
 public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -46,7 +43,6 @@ public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
     }
 
     @Override
-    @Transactional
     public void execute(StudentId studentId, SessionId sessionId) {
         MemorizationAccessPolicy.OwnedSession owned = accessPolicy.requireOwnedSessionWithPlan(studentId, sessionId);
         Session session = owned.session();

@@ -3,12 +3,9 @@ package com.quranhifd.backend.identity.application.usecase;
 import com.quranhifd.backend.identity.application.port.in.SyncCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.domain.model.UserProfile;
 import com.quranhifd.backend.identity.domain.repository.UserProfileRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-@Service
 public class SyncCurrentUserProfileUseCaseImpl implements SyncCurrentUserProfileUseCase {
 
     private final UserProfileRepository repository;
@@ -18,7 +15,6 @@ public class SyncCurrentUserProfileUseCaseImpl implements SyncCurrentUserProfile
     }
 
     @Override
-    @Transactional
     public void execute(UUID userId, String displayName) {
         repository.findByUserId(userId)
                 .ifPresentOrElse(

@@ -6,10 +6,7 @@ import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-@Service
 public class ArchivePlanUseCaseImpl implements ArchivePlanUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -21,7 +18,6 @@ public class ArchivePlanUseCaseImpl implements ArchivePlanUseCase {
     }
 
     @Override
-    @Transactional
     public void execute(StudentId studentId, PlanId planId) {
         Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
         plan.archive();

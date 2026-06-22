@@ -12,13 +12,10 @@ import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
-@Service
 public class SaveSurahUseCaseImpl implements SaveSurahUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -37,7 +34,6 @@ public class SaveSurahUseCaseImpl implements SaveSurahUseCase {
     }
 
     @Override
-    @Transactional
     public void execute(StudentId studentId, PlanId planId, int surahRank) {
         Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
 

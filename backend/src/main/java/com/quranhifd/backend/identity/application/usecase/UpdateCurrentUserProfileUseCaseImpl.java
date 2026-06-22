@@ -4,12 +4,9 @@ import com.quranhifd.backend.identity.application.dto.UserProfileResult;
 import com.quranhifd.backend.identity.application.port.in.UpdateCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.domain.model.UserProfile;
 import com.quranhifd.backend.identity.domain.repository.UserProfileRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-@Service
 public class UpdateCurrentUserProfileUseCaseImpl implements UpdateCurrentUserProfileUseCase {
 
     private final UserProfileRepository repository;
@@ -19,7 +16,6 @@ public class UpdateCurrentUserProfileUseCaseImpl implements UpdateCurrentUserPro
     }
 
     @Override
-    @Transactional
     public UserProfileResult execute(UUID userId, String displayName, UUID preferredReciterId, String language) {
         UserProfile profile = repository.findByUserId(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User profile not found for ID: " + userId));

@@ -6,11 +6,9 @@ import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public class ListStudentPlansUseCaseImpl implements ListStudentPlansUseCase {
 
     private final PlanRepository planRepository;

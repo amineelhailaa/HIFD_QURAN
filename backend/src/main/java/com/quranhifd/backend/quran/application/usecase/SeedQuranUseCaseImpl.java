@@ -9,13 +9,11 @@ import com.quranhifd.backend.quran.domain.model.Surah;
 import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
 import com.quranhifd.backend.quran.domain.values.*;
-import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
-@Service
 public class SeedQuranUseCaseImpl implements SeedQuranUseCase {
 
     private final QuranSeedSource quranSeedSource;

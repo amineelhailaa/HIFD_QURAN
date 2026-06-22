@@ -7,12 +7,10 @@ import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.ProgressStatus;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
 
-@Service
 public class ListSavedSurahsUseCaseImpl implements ListSavedSurahsUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;

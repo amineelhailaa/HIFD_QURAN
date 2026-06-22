@@ -12,9 +12,7 @@ import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
 import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
 import com.quranhifd.backend.quran.domain.values.SurahRank;
-import org.springframework.stereotype.Service;
 
-@Service
 public class GetAyahByReferenceUseCaseImpl implements GetAyahByReferenceUseCase {
 
     private final AyahRepository ayahRepository;

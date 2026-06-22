@@ -6,11 +6,9 @@ import com.quranhifd.backend.memorization.application.port.out.model.AyahView;
 import com.quranhifd.backend.memorization.application.port.out.model.SurahBoundaryData;
 import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.memorization.domain.values.ReciterId;
-import com.quranhifd.backend.quran.application.port.out.AyahAudioUrlResolver;
+import com.quranhifd.backend.quran.application.port.out.AyahAudioReferencePort;
+import com.quranhifd.backend.quran.application.port.out.ReciterLookupPort;
 import com.quranhifd.backend.quran.application.port.out.SurahQueryPort;
-import com.quranhifd.backend.quran.domain.repository.ReciterRepository;
-import com.quranhifd.backend.quran.domain.values.AyahRankInSurah;
-import com.quranhifd.backend.quran.domain.values.SurahRank;
 import org.springframework.stereotype.Component;
 
 import java.net.URI;
@@ -26,15 +24,15 @@ import java.util.UUID;
 public class QuranReferenceAdapter implements QuranReferencePort {
 
     private final SurahQueryPort surahQueryPort;
-    private final ReciterRepository reciterRepository;
-    private final AyahAudioUrlResolver audioUrlResolver;
+    private final ReciterLookupPort reciterLookupPort;
+    private final AyahAudioReferencePort audioReferencePort;
 
     public QuranReferenceAdapter(SurahQueryPort surahQueryPort,
-                                 ReciterRepository reciterRepository,
-                                 AyahAudioUrlResolver audioUrlResolver) {
+                                 ReciterLookupPort reciterLookupPort,
+                                 AyahAudioReferencePort audioReferencePort) {
         this.surahQueryPort = surahQueryPort;
-        this.reciterRepository = reciterRepository;
-        this.audioUrlResolver = audioUrlResolver;
+        this.reciterLookupPort = reciterLookupPort;
+        this.audioReferencePort = audioReferencePort;
     }
 
     @Override
@@ -46,9 +44,6 @@ public class QuranReferenceAdapter implements QuranReferencePort {
 
     @Override
     public List<AyahView> getAyahsByRefs(ReciterId reciterId, List<AyahRef> refs) {
-        com.quranhifd.backend.quran.domain.values.ReciterId quranReciterId =
-                new com.quranhifd.backend.quran.domain.values.ReciterId(reciterId.value());
-
         return refs.stream()
                 .map(ref -> {
                     var projections = surahQueryPort.getAyahsBySurahRankAndRanks(
@@ -57,10 +52,10 @@ public class QuranReferenceAdapter implements QuranReferencePort {
                         throw new QuranReferenceNotFoundException(ref);
                     }
                     var p = projections.get(0);
-                    Optional<URI> audioUrl = audioUrlResolver.resolve(
-                            quranReciterId,
-                            new SurahRank(ref.surahRank()),
-                            new AyahRankInSurah(ref.ayahRankInSurah()));
+                    Optional<URI> audioUrl = audioReferencePort.resolve(
+                            reciterId.value(),
+                            ref.surahRank(),
+                            ref.ayahRankInSurah());
                     return new AyahView(p.surahName(), p.ayahContent(), audioUrl);
                 })
                 .toList();
@@ -75,7 +70,6 @@ public class QuranReferenceAdapter implements QuranReferencePort {
 
     @Override
     public boolean reciterExists(UUID reciterId) {
-        return reciterRepository.findById(
-                new com.quranhifd.backend.quran.domain.values.ReciterId(reciterId)).isPresent();
+        return reciterLookupPort.existsById(reciterId);
     }
 }

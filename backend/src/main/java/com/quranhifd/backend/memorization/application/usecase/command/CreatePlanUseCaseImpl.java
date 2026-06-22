@@ -11,14 +11,11 @@ import com.quranhifd.backend.memorization.domain.model.Streak;
 import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.repository.StreakRepository;
 import com.quranhifd.backend.memorization.domain.values.*;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-@Service
 public class CreatePlanUseCaseImpl implements CreatePlanUseCase {
 
     private final PlanRepository planRepository;
@@ -34,7 +31,6 @@ public class CreatePlanUseCaseImpl implements CreatePlanUseCase {
     }
 
     @Override
-    @Transactional
     public PlanId execute(CreatePlanInput input) {
         StudentId studentId = new StudentId(input.studentId());
 

@@ -8,11 +8,9 @@ import com.quranhifd.backend.quran.domain.values.SurahRank;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-@Service
 public class SearchAyahsUseCaseImpl implements SearchAyahsUseCase {
 
     private final AyahRepository ayahRepository;

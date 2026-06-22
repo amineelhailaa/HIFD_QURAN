@@ -9,12 +9,10 @@ import com.quranhifd.backend.quran.domain.repository.ReciterRepository;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
 import com.quranhifd.backend.quran.domain.values.AyahId;
 import com.quranhifd.backend.quran.domain.values.ReciterId;
-import org.springframework.stereotype.Service;
 
 import java.net.URI;
 import java.util.Optional;
 
-@Service
 public class FetchAyahAudioUrlUseCaseImpl implements FetchAyahAudioUrlUseCase {
 
     private final AyahRepository ayahRepository;

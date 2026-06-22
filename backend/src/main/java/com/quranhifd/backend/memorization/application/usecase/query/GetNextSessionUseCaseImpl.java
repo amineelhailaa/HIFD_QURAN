@@ -11,7 +11,6 @@ import com.quranhifd.backend.memorization.domain.model.Session;
 import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.service.SessionGenerator;
 import com.quranhifd.backend.memorization.domain.values.*;
-import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,7 +18,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-@Service
 public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
