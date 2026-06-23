@@ -24,24 +24,12 @@ public class UserProfile {
         return displayName;
     }
 
-    public void setDisplayName(String displayName) {
-        this.displayName = Objects.requireNonNull(displayName, "displayName must not be null");
-    }
-
     public UUID getPreferredReciterId() {
         return preferredReciterId;
     }
 
-    public void setPreferredReciterId(UUID preferredReciterId) {
-        this.preferredReciterId = preferredReciterId;
-    }
-
     public String getLanguage() {
         return language;
-    }
-
-    public void setLanguage(String language) {
-        this.language = Objects.requireNonNull(language, "language must not be null");
     }
 
     public void sync(String displayName) {

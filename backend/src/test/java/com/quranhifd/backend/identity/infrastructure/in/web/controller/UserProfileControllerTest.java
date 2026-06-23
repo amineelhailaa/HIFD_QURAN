@@ -2,7 +2,8 @@ package com.quranhifd.backend.identity.infrastructure.in.web.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.quranhifd.backend.identity.application.dto.UserProfileResult;
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
+import com.quranhifd.backend.identity.domain.exception.UserProfileNotFoundException;
 import com.quranhifd.backend.identity.application.port.in.GetCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.application.port.in.SyncCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.application.port.in.UpdateCurrentUserProfileUseCase;
@@ -85,7 +86,7 @@ class UserProfileControllerTest {
 
     @Test
     void getProfileReturns404WhenNotFound() throws Exception {
-        when(getUseCase.execute(userId)).thenThrow(new IllegalArgumentException("User profile not found"));
+        when(getUseCase.execute(userId)).thenThrow(new UserProfileNotFoundException(userId));
 
         mockMvc.perform(get("/api/v1/identity/me/profile"))
                 .andExpect(status().isNotFound())

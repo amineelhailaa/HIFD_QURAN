@@ -2,6 +2,7 @@ package com.quranhifd.backend.identity.application.usecase;
 
 import com.quranhifd.backend.identity.application.dto.UserProfileResult;
 import com.quranhifd.backend.identity.domain.model.UserProfile;
+import com.quranhifd.backend.identity.domain.exception.UserProfileNotFoundException;
 import com.quranhifd.backend.identity.domain.repository.UserProfileRepository;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -61,7 +62,7 @@ class UserProfileUseCasesTest {
         when(repository.findByUserId(userId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> getUseCase.execute(userId))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(UserProfileNotFoundException.class);
     }
 
     @Test

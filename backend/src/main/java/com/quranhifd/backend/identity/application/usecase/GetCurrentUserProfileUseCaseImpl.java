@@ -2,6 +2,7 @@ package com.quranhifd.backend.identity.application.usecase;
 
 import com.quranhifd.backend.identity.application.dto.UserProfileResult;
 import com.quranhifd.backend.identity.application.port.in.GetCurrentUserProfileUseCase;
+import com.quranhifd.backend.identity.domain.exception.UserProfileNotFoundException;
 import com.quranhifd.backend.identity.domain.repository.UserProfileRepository;
 
 import java.util.UUID;
@@ -23,6 +24,6 @@ public class GetCurrentUserProfileUseCaseImpl implements GetCurrentUserProfileUs
                         profile.getPreferredReciterId(),
                         profile.getLanguage()
                 ))
-                .orElseThrow(() -> new IllegalArgumentException("User profile not found for ID: " + userId));
+                .orElseThrow(() -> new UserProfileNotFoundException(userId));
     }
 }
