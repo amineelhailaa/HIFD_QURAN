@@ -24,9 +24,11 @@ public class GetAyahByReferenceUseCaseImpl implements GetAyahByReferenceUseCase 
     }
 
     @Override
-    public AyahDetailsResult execute(SurahRank surahRank, AyahRankInSurah ayahRankInSurah) {
-        Ayah ayah = ayahRepository.findBySurahRankAndRankInSurah(surahRank, ayahRankInSurah)
-                .orElseThrow(() -> new AyahNotFoundException(surahRank, ayahRankInSurah));
+    public AyahDetailsResult execute(int surahRank, int ayahRankInSurah) {
+        SurahRank sRank = new SurahRank(surahRank);
+        AyahRankInSurah aRank = new AyahRankInSurah(ayahRankInSurah);
+        Ayah ayah = ayahRepository.findBySurahRankAndRankInSurah(sRank, aRank)
+                .orElseThrow(() -> new AyahNotFoundException(sRank, aRank));
         Surah surah = surahRepository.findById(ayah.getSurahId())
                 .orElseThrow(() -> new QuranDataIntegrityException(
                         ayah.getAyahId(),

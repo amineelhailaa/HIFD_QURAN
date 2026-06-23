@@ -17,8 +17,8 @@ public class ListAyahsByPageUseCaseImpl implements ListAyahsByPageUseCase {
     }
 
     @Override
-    public List<AyahResult> execute(PageNumber pageNumber) {
-        return ayahRepository.findByPageNumber(pageNumber)
+    public List<AyahResult> execute(int pageNumber) {
+        return ayahRepository.findByPageNumber(new PageNumber(pageNumber))
                 .stream()
                 .map(this::toAyahResult)
                 .toList();

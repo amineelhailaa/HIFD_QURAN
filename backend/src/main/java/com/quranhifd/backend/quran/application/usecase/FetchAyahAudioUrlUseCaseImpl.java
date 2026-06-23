@@ -12,6 +12,7 @@ import com.quranhifd.backend.quran.domain.values.ReciterId;
 
 import java.net.URI;
 import java.util.Optional;
+import java.util.UUID;
 
 public class FetchAyahAudioUrlUseCaseImpl implements FetchAyahAudioUrlUseCase {
 
@@ -33,12 +34,15 @@ public class FetchAyahAudioUrlUseCaseImpl implements FetchAyahAudioUrlUseCase {
     }
 
     @Override
-    public Optional<URI> execute(ReciterId reciterId, AyahId ayahId) {
-        if (reciterRepository.findById(reciterId).isEmpty()) {
+    public Optional<URI> execute(UUID reciterId, UUID ayahId) {
+        ReciterId rId = new ReciterId(reciterId);
+        AyahId aId = new AyahId(ayahId);
+
+        if (reciterRepository.findById(rId).isEmpty()) {
             return Optional.empty();
         }
 
-        Optional<Ayah> ayah = ayahRepository.findById(ayahId);
+        Optional<Ayah> ayah = ayahRepository.findById(aId);
         if (ayah.isEmpty()) {
             return Optional.empty();
         }
@@ -49,7 +53,7 @@ public class FetchAyahAudioUrlUseCaseImpl implements FetchAyahAudioUrlUseCase {
         }
 
         return audioUrlResolver.resolve(
-                reciterId,
+                rId,
                 surah.get().getSurahRank(),
                 ayah.get().getAyahRankInSurah()
         );

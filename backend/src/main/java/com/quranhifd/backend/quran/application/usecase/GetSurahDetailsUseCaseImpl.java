@@ -30,9 +30,10 @@ public class GetSurahDetailsUseCaseImpl implements GetSurahDetailsUseCase {
     }
 
     @Override
-    public SurahDetailsResult execute(SurahRank surahRank, Pageable pageable) {
-        Surah surah = surahRepository.findByRank(surahRank)
-                .orElseThrow(() -> new SurahNotFoundException(surahRank));
+    public SurahDetailsResult execute(int surahRank, Pageable pageable) {
+        SurahRank sRank = new SurahRank(surahRank);
+        Surah surah = surahRepository.findByRank(sRank)
+                .orElseThrow(() -> new SurahNotFoundException(sRank));
         List<AyahResult> allAyahs = ayahRepository.findBySurahId(surah.getSurahId())
                 .stream()
                 .map(this::toAyahResult)

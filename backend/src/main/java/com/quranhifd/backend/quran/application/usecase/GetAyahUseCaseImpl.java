@@ -12,6 +12,8 @@ import com.quranhifd.backend.quran.domain.repository.AyahRepository;
 import com.quranhifd.backend.quran.domain.repository.SurahRepository;
 import com.quranhifd.backend.quran.domain.values.AyahId;
 
+import java.util.UUID;
+
 public class GetAyahUseCaseImpl implements GetAyahUseCase {
 
     private final AyahRepository ayahRepository;
@@ -23,9 +25,10 @@ public class GetAyahUseCaseImpl implements GetAyahUseCase {
     }
 
     @Override
-    public AyahDetailsResult execute(AyahId ayahId) {
-        Ayah ayah = ayahRepository.findById(ayahId)
-                .orElseThrow(() -> new AyahNotFoundException(ayahId));
+    public AyahDetailsResult execute(UUID ayahId) {
+        AyahId aId = new AyahId(ayahId);
+        Ayah ayah = ayahRepository.findById(aId)
+                .orElseThrow(() -> new AyahNotFoundException(aId));
         Surah surah = surahRepository.findById(ayah.getSurahId())
                 .orElseThrow(() -> new QuranDataIntegrityException(
                         ayah.getAyahId(),
