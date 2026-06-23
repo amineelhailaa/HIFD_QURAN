@@ -54,17 +54,23 @@ public class PlanRepositoryAdapter implements PlanRepository {
 
         ayahProgressJpaRepository.saveAll(newProgress);
 
-        return mapper.toDomain(entity);
+        return mapper.toDomain(entity, newProgress);
     }
 
     @Override
     public Optional<Plan> findById(PlanId id) {
-        return jpaRepository.findById(id.id()).map(mapper::toDomain);
+        return jpaRepository.findById(id.id()).map(entity -> {
+            List<AyahProgressEntity> progress = ayahProgressJpaRepository.findByPlanId(entity.getId());
+            return mapper.toDomain(entity, progress);
+        });
     }
 
     @Override
     public List<Plan> findAllByStudentId(StudentId studentId) {
         return jpaRepository.findAllByStudentId(studentId.value())
-                .stream().map(mapper::toDomain).toList();
+                .stream().map(entity -> {
+                    List<AyahProgressEntity> progress = ayahProgressJpaRepository.findByPlanId(entity.getId());
+                    return mapper.toDomain(entity, progress);
+                }).toList();
     }
 }

@@ -1,10 +1,9 @@
 package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
-import com.quranhifd.backend.memorization.application.dto.StreakResult;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.memorization.application.port.in.query.GetStreakHistoryUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.GetStudentStreakUseCase;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
+import com.quranhifd.backend.memorization.infrastructure.in.web.dto.StreakResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/memorization/streak")
@@ -32,8 +32,8 @@ public class MemorizationStreakController {
     }
 
     @GetMapping
-    public StreakResult getStreak() {
-        return getStudentStreakUseCase.execute(currentStudentId());
+    public StreakResponse getStreak() {
+        return StreakResponse.from(getStudentStreakUseCase.execute(currentStudentId()));
     }
 
     @GetMapping("/history")
@@ -44,7 +44,7 @@ public class MemorizationStreakController {
         return getStreakHistoryUseCase.execute(currentStudentId(), from, to);
     }
 
-    private StudentId currentStudentId() {
-        return new StudentId(currentUserProvider.currentUserId());
+    private UUID currentStudentId() {
+        return currentUserProvider.currentUserId();
     }
 }

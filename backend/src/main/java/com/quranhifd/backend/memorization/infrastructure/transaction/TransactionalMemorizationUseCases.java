@@ -1,11 +1,12 @@
 package com.quranhifd.backend.memorization.infrastructure.transaction;
 
+import com.quranhifd.backend.memorization.application.dto.AdvanceBlockPhaseInput;
+import com.quranhifd.backend.memorization.application.dto.BlockResult;
 import com.quranhifd.backend.memorization.application.dto.CreatePlanInput;
 import com.quranhifd.backend.memorization.application.port.in.command.*;
-import com.quranhifd.backend.memorization.domain.values.PlanId;
-import com.quranhifd.backend.memorization.domain.values.SessionId;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 public class TransactionalMemorizationUseCases {
 
@@ -18,7 +19,7 @@ public class TransactionalMemorizationUseCases {
 
         @Override
         @Transactional
-        public void execute(StudentId studentId, SessionId sessionId) {
+        public void execute(UUID studentId, UUID sessionId) {
             delegate.execute(studentId, sessionId);
         }
     }
@@ -32,7 +33,7 @@ public class TransactionalMemorizationUseCases {
 
         @Override
         @Transactional
-        public void execute(StudentId studentId, PlanId planId) {
+        public void execute(UUID studentId, UUID planId) {
             delegate.execute(studentId, planId);
         }
     }
@@ -46,7 +47,7 @@ public class TransactionalMemorizationUseCases {
 
         @Override
         @Transactional
-        public void execute(StudentId studentId, SessionId sessionId) {
+        public void execute(UUID studentId, UUID sessionId) {
             delegate.execute(studentId, sessionId);
         }
     }
@@ -60,7 +61,7 @@ public class TransactionalMemorizationUseCases {
 
         @Override
         @Transactional
-        public PlanId execute(CreatePlanInput input) {
+        public UUID execute(CreatePlanInput input) {
             return delegate.execute(input);
         }
     }
@@ -74,7 +75,7 @@ public class TransactionalMemorizationUseCases {
 
         @Override
         @Transactional
-        public void execute(StudentId studentId, PlanId planId) {
+        public void execute(UUID studentId, UUID planId) {
             delegate.execute(studentId, planId);
         }
     }
@@ -88,7 +89,7 @@ public class TransactionalMemorizationUseCases {
 
         @Override
         @Transactional
-        public void execute(StudentId studentId, PlanId planId, int surahRank) {
+        public void execute(UUID studentId, UUID planId, int surahRank) {
             delegate.execute(studentId, planId, surahRank);
         }
     }
@@ -102,8 +103,22 @@ public class TransactionalMemorizationUseCases {
 
         @Override
         @Transactional
-        public void execute(StudentId studentId, PlanId planId, int surahRank) {
+        public void execute(UUID studentId, UUID planId, int surahRank) {
             delegate.execute(studentId, planId, surahRank);
+        }
+    }
+
+    public static class TransactionalAdvanceBlockPhaseUseCase implements AdvanceBlockPhaseUseCase {
+        private final AdvanceBlockPhaseUseCase delegate;
+
+        public TransactionalAdvanceBlockPhaseUseCase(AdvanceBlockPhaseUseCase delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        @Transactional
+        public BlockResult execute(AdvanceBlockPhaseInput input) {
+            return delegate.execute(input);
         }
     }
 }

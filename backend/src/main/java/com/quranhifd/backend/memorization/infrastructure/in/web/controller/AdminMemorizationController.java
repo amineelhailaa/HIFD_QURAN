@@ -1,13 +1,11 @@
 package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
-import com.quranhifd.backend.memorization.application.dto.PlanProgressResult;
-import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
-import com.quranhifd.backend.memorization.application.dto.StreakResult;
 import com.quranhifd.backend.memorization.application.port.in.query.AdminGetStudentProgressUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.AdminGetStudentStreakUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.AdminListStudentPlansUseCase;
-import com.quranhifd.backend.memorization.domain.values.PlanId;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
+import com.quranhifd.backend.memorization.infrastructure.in.web.dto.PlanProgressResponse;
+import com.quranhifd.backend.memorization.infrastructure.in.web.dto.PlanSummaryResponse;
+import com.quranhifd.backend.memorization.infrastructure.in.web.dto.StreakResponse;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,20 +30,23 @@ public class AdminMemorizationController {
     }
 
     @GetMapping("/plans")
-    public List<PlanSummaryResult> listPlans(@PathVariable UUID studentId) {
-        return listPlansUseCase.execute(new StudentId(studentId));
+    public List<PlanSummaryResponse> listPlans(@PathVariable UUID studentId) {
+        return listPlansUseCase.execute(studentId)
+                .stream()
+                .map(PlanSummaryResponse::from)
+                .toList();
     }
 
     @GetMapping("/streak")
-    public StreakResult getStreak(@PathVariable UUID studentId) {
-        return getStreakUseCase.execute(new StudentId(studentId));
+    public StreakResponse getStreak(@PathVariable UUID studentId) {
+        return StreakResponse.from(getStreakUseCase.execute(studentId));
     }
 
     @GetMapping("/progress")
-    public PlanProgressResult getProgress(
+    public PlanProgressResponse getProgress(
             @PathVariable UUID studentId,
             @RequestParam UUID planId
     ) {
-        return getProgressUseCase.execute(new StudentId(studentId), new PlanId(planId));
+        return PlanProgressResponse.from(getProgressUseCase.execute(studentId, planId));
     }
 }

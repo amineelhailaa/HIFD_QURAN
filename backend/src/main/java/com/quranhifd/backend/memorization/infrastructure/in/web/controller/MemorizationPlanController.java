@@ -1,17 +1,10 @@
 package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.memorization.application.dto.CreatePlanInput;
-import com.quranhifd.backend.memorization.application.dto.PlanDetailsResult;
-import com.quranhifd.backend.memorization.application.dto.PlanProgressResult;
-import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
 import com.quranhifd.backend.memorization.application.port.in.command.*;
 import com.quranhifd.backend.memorization.application.port.in.query.*;
-import com.quranhifd.backend.memorization.domain.values.PlanId;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
-import com.quranhifd.backend.memorization.infrastructure.in.web.dto.CreatePlanRequest;
-import com.quranhifd.backend.memorization.infrastructure.in.web.dto.CreatePlanResponse;
-import com.quranhifd.backend.memorization.infrastructure.in.web.dto.SessionResponse;
+import com.quranhifd.backend.memorization.infrastructure.in.web.dto.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -77,42 +70,46 @@ public class MemorizationPlanController {
                 request.ayahsPerBlock(),
                 request.blocksPerSession()
         );
-        PlanId planId = createPlanUseCase.execute(input);
+        UUID planId = createPlanUseCase.execute(input);
         return ResponseEntity
-                .created(URI.create("/api/v1/memorization/plans/" + planId.id()))
-                .body(new CreatePlanResponse(planId.id()));
+                .created(URI.create("/api/v1/memorization/plans/" + planId))
+                .body(new CreatePlanResponse(planId));
     }
 
     @GetMapping
-    public List<PlanSummaryResult> listPlans() {
-        return listStudentPlansUseCase.execute(currentStudentId());
+    public List<PlanSummaryResponse> listPlans() {
+        return listStudentPlansUseCase.execute(currentStudentId())
+                .stream()
+                .map(PlanSummaryResponse::from)
+                .toList();
     }
 
     @GetMapping("/active")
-    public ResponseEntity<PlanSummaryResult> getActivePlan() {
+    public ResponseEntity<PlanSummaryResponse> getActivePlan() {
         return getActivePlanUseCase.execute(currentStudentId())
+                .map(PlanSummaryResponse::from)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @GetMapping("/{planId}")
-    public PlanDetailsResult getPlanDetails(@PathVariable UUID planId) {
-        return getPlanDetailsUseCase.execute(currentStudentId(), new PlanId(planId));
+    public PlanDetailsResponse getPlanDetails(@PathVariable UUID planId) {
+        return PlanDetailsResponse.from(getPlanDetailsUseCase.execute(currentStudentId(), planId));
     }
 
     @GetMapping("/{planId}/progress")
-    public PlanProgressResult getProgress(@PathVariable UUID planId) {
-        return getPlanProgressUseCase.execute(currentStudentId(), new PlanId(planId));
+    public PlanProgressResponse getProgress(@PathVariable UUID planId) {
+        return PlanProgressResponse.from(getPlanProgressUseCase.execute(currentStudentId(), planId));
     }
 
     @GetMapping("/{planId}/saved-surahs")
     public List<Integer> listSavedSurahs(@PathVariable UUID planId) {
-        return listSavedSurahsUseCase.execute(currentStudentId(), new PlanId(planId));
+        return listSavedSurahsUseCase.execute(currentStudentId(), planId);
     }
 
     @GetMapping("/{planId}/sessions/active")
     public ResponseEntity<SessionResponse> getActiveSession(@PathVariable UUID planId) {
-        return getActiveSessionUseCase.execute(currentStudentId(), new PlanId(planId))
+        return getActiveSessionUseCase.execute(currentStudentId(), planId)
                 .map(SessionResponse::from)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
@@ -120,36 +117,36 @@ public class MemorizationPlanController {
 
     @PostMapping("/{planId}/reset")
     public ResponseEntity<Void> resetPlan(@PathVariable UUID planId) {
-        resetPlanUseCase.execute(currentStudentId(), new PlanId(planId));
+        resetPlanUseCase.execute(currentStudentId(), planId);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{planId}/archive")
     public ResponseEntity<Void> archivePlan(@PathVariable UUID planId) {
-        archivePlanUseCase.execute(currentStudentId(), new PlanId(planId));
+        archivePlanUseCase.execute(currentStudentId(), planId);
         return ResponseEntity.noContent().build();
     }
 
     @PutMapping("/{planId}/saved-surahs/{surahRank}")
     public ResponseEntity<Void> saveSurah(@PathVariable UUID planId, @PathVariable int surahRank) {
-        saveSurahUseCase.execute(currentStudentId(), new PlanId(planId), surahRank);
+        saveSurahUseCase.execute(currentStudentId(), planId, surahRank);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{planId}/saved-surahs/{surahRank}")
     public ResponseEntity<Void> unsaveSurah(@PathVariable UUID planId, @PathVariable int surahRank) {
-        unsaveSurahUseCase.execute(currentStudentId(), new PlanId(planId), surahRank);
+        unsaveSurahUseCase.execute(currentStudentId(), planId, surahRank);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{planId}/sessions/next")
     public SessionResponse nextSession(@PathVariable UUID planId) {
         return SessionResponse.from(
-                getNextSessionUseCase.execute(currentStudentId(), new PlanId(planId))
+                getNextSessionUseCase.execute(currentStudentId(), planId)
         );
     }
 
-    private StudentId currentStudentId() {
-        return new StudentId(currentUserProvider.currentUserId());
+    private UUID currentStudentId() {
+        return currentUserProvider.currentUserId();
     }
 }

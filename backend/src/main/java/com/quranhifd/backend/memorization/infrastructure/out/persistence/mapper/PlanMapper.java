@@ -4,7 +4,6 @@ import com.quranhifd.backend.memorization.domain.model.Plan;
 import com.quranhifd.backend.memorization.domain.values.*;
 import com.quranhifd.backend.memorization.infrastructure.out.persistence.entity.AyahProgressEntity;
 import com.quranhifd.backend.memorization.infrastructure.out.persistence.entity.PlanEntity;
-import com.quranhifd.backend.memorization.infrastructure.out.persistence.jpa.AyahProgressJpaRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,15 +14,12 @@ import java.util.stream.Collectors;
 public class PlanMapper {
 
     private final AyahProgressMapper ayahProgressMapper;
-    private final AyahProgressJpaRepository ayahProgressJpaRepository;
 
-    public PlanMapper(AyahProgressMapper ayahProgressMapper, AyahProgressJpaRepository ayahProgressJpaRepository) {
+    public PlanMapper(AyahProgressMapper ayahProgressMapper) {
         this.ayahProgressMapper = ayahProgressMapper;
-        this.ayahProgressJpaRepository = ayahProgressJpaRepository;
     }
 
-    public Plan toDomain(PlanEntity entity) {
-        List<AyahProgressEntity> progressEntities = ayahProgressJpaRepository.findByPlanId(entity.getId());
+    public Plan toDomain(PlanEntity entity, List<AyahProgressEntity> progressEntities) {
         Map<AyahRef, ProgressStatus> ayahStates = progressEntities.stream()
                 .map(ayahProgressMapper::toDomainEntry)
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
