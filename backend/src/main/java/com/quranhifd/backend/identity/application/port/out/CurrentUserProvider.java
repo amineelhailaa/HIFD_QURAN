@@ -1,4 +1,4 @@
-package com.quranhifd.backend.identity.application.port.in;
+package com.quranhifd.backend.identity.application.port.out;
 
 import com.quranhifd.backend.identity.domain.values.AuthenticatedUser;
 
