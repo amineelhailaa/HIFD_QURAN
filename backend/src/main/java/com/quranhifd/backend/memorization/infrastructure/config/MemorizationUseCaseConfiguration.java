@@ -53,7 +53,8 @@ public class MemorizationUseCaseConfiguration {
             MemorizationAccessPolicy accessPolicy,
             SessionRepository sessionRepository,
             QuranReferencePort quranReferencePort) {
-        return new AdvanceBlockPhaseUseCaseImpl(accessPolicy, sessionRepository, quranReferencePort);
+        AdvanceBlockPhaseUseCase delegate = new AdvanceBlockPhaseUseCaseImpl(accessPolicy, sessionRepository, quranReferencePort);
+        return new TransactionalAdvanceBlockPhaseUseCase(delegate);
     }
 
     @Bean
