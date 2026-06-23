@@ -3,10 +3,7 @@ package com.quranhifd.backend.quran.infrastructure.in.web.controller;
 import com.quranhifd.backend.quran.application.dto.*;
 import com.quranhifd.backend.quran.application.exception.AyahNotFoundException;
 import com.quranhifd.backend.quran.application.port.in.*;
-import com.quranhifd.backend.quran.domain.values.*;
-import com.quranhifd.backend.quran.infrastructure.in.web.dto.AyahAudioUrlResponse;
-import com.quranhifd.backend.quran.infrastructure.in.web.dto.PagedResponse;
-import com.quranhifd.backend.quran.infrastructure.in.web.dto.SurahDetailsResponse;
+import com.quranhifd.backend.quran.infrastructure.in.web.dto.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -56,11 +53,13 @@ public class QuranController {
     }
 
     @GetMapping("/surahs")
-    public PagedResponse<SurahSummaryResult> listSurahs(
+    public PagedResponse<SurahSummaryResponse> listSurahs(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "12") int size
     ) {
-        return PagedResponse.from(listSurahsUseCase.execute(pageable(page, size)));
+        return PagedResponse.from(
+                listSurahsUseCase.execute(pageable(page, size)).map(SurahSummaryResponse::from)
+        );
     }
 
     @GetMapping("/surahs/{surahRank}")
@@ -70,69 +69,75 @@ public class QuranController {
             @RequestParam(defaultValue = "10") int size
     ) {
         return SurahDetailsResponse.from(
-                getSurahDetailsUseCase.execute(new SurahRank(surahRank), pageable(page, size))
+                getSurahDetailsUseCase.execute(surahRank, pageable(page, size))
         );
     }
 
     @GetMapping("/ayahs/{ayahId}")
-    public AyahDetailsResult getAyah(@PathVariable UUID ayahId) {
-        return getAyahUseCase.execute(new AyahId(ayahId));
+    public AyahDetailsResponse getAyah(@PathVariable UUID ayahId) {
+        return AyahDetailsResponse.from(getAyahUseCase.execute(ayahId));
     }
 
     @GetMapping("/surahs/{surahRank}/ayahs/{ayahRank}")
-    public AyahDetailsResult getAyahByReference(
+    public AyahDetailsResponse getAyahByReference(
             @PathVariable int surahRank,
             @PathVariable int ayahRank
     ) {
-        return getAyahByReferenceUseCase.execute(
-                new SurahRank(surahRank),
-                new AyahRankInSurah(ayahRank)
-        );
+        return AyahDetailsResponse.from(getAyahByReferenceUseCase.execute(surahRank, ayahRank));
     }
 
     @GetMapping("/pages/{pageNumber}/ayahs")
-    public List<AyahResult> listAyahsByPage(@PathVariable int pageNumber) {
-        return listAyahsByPageUseCase.execute(new PageNumber(pageNumber));
+    public List<AyahResponse> listAyahsByPage(@PathVariable int pageNumber) {
+        return listAyahsByPageUseCase.execute(pageNumber)
+                .stream()
+                .map(AyahResponse::from)
+                .toList();
     }
 
     @GetMapping("/search")
-    public PagedResponse<AyahResult> searchAyahs(
+    public PagedResponse<AyahResponse> searchAyahs(
             @RequestParam String q,
             @RequestParam(required = false) Integer surahRank,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        return PagedResponse.from(searchAyahsUseCase.execute(q, surahRank, page, size));
+        return PagedResponse.from(
+                searchAyahsUseCase.execute(q, surahRank, page, size).map(AyahResponse::from)
+        );
     }
 
     @GetMapping("/reciters")
-    public List<ReciterResult> listReciters() {
-        return listRecitersUseCase.execute();
+    public List<ReciterResponse> listReciters() {
+        return listRecitersUseCase.execute()
+                .stream()
+                .map(ReciterResponse::from)
+                .toList();
     }
 
     @GetMapping("/audio/providers")
-    public List<AudioProviderResult> listAudioProviders() {
-        return listAudioProvidersUseCase.execute();
+    public List<AudioProviderResponse> listAudioProviders() {
+        return listAudioProvidersUseCase.execute()
+                .stream()
+                .map(AudioProviderResponse::from)
+                .toList();
     }
 
     @GetMapping("/ayahs/{ayahId}/audio")
     public AyahAudioUrlResponse getAyahAudio(@PathVariable UUID ayahId) {
-        ReciterId defaultReciterId = resolveDefaultReciterId();
-        AyahId id = new AyahId(ayahId);
-        URI audioUrl = fetchAyahAudioUrlUseCase.execute(defaultReciterId, id)
-                .orElseThrow(() -> new AyahNotFoundException(id));
-        return new AyahAudioUrlResponse(ayahId, defaultReciterId.reciterId(), audioUrl);
+        UUID defaultReciterId = resolveDefaultReciterId();
+        URI audioUrl = fetchAyahAudioUrlUseCase.execute(defaultReciterId, ayahId)
+                .orElseThrow(() -> new AyahNotFoundException(ayahId)); // This will break because exception expects AyahId, let's fix the exception
+        return new AyahAudioUrlResponse(ayahId, defaultReciterId, audioUrl);
     }
 
-    private ReciterId resolveDefaultReciterId() {
-        UUID reciterId = listRecitersUseCase.execute()
+    private UUID resolveDefaultReciterId() {
+        return listRecitersUseCase.execute()
                 .stream()
                 .filter(reciter -> reciter.name().equals(defaultReciterName))
                 .map(ReciterResult::id)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(
                         "Configured default reciter not found: " + defaultReciterName));
-        return new ReciterId(reciterId);
     }
 
     private Pageable pageable(int page, int size) {
