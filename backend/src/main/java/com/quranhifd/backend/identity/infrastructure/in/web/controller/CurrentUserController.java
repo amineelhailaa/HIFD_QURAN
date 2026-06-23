@@ -1,6 +1,6 @@
 package com.quranhifd.backend.identity.infrastructure.in.web.controller;
 
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.identity.domain.values.AuthenticatedUser;
 import com.quranhifd.backend.identity.infrastructure.in.web.dto.CurrentUserResponse;
 import org.springframework.web.bind.annotation.GetMapping;

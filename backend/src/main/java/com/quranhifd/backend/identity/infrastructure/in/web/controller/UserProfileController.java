@@ -1,12 +1,12 @@
 package com.quranhifd.backend.identity.infrastructure.in.web.controller;
 
-import com.quranhifd.backend.identity.application.dto.UserProfileResult;
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.identity.application.port.in.GetCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.application.port.in.SyncCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.application.port.in.UpdateCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.infrastructure.in.web.dto.SyncUserProfileRequest;
 import com.quranhifd.backend.identity.infrastructure.in.web.dto.UpdateUserProfileRequest;
+import com.quranhifd.backend.identity.infrastructure.in.web.dto.UserProfileResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,19 +40,19 @@ public class UserProfileController {
     }
 
     @GetMapping("/profile")
-    public ResponseEntity<UserProfileResult> getProfile() {
+    public ResponseEntity<UserProfileResponse> getProfile() {
         UUID userId = currentUserProvider.currentUserId();
-        return ResponseEntity.ok(getUseCase.execute(userId));
+        return ResponseEntity.ok(UserProfileResponse.from(getUseCase.execute(userId)));
     }
 
     @PatchMapping("/profile")
-    public ResponseEntity<UserProfileResult> updateProfile(@RequestBody UpdateUserProfileRequest request) {
+    public ResponseEntity<UserProfileResponse> updateProfile(@RequestBody UpdateUserProfileRequest request) {
         UUID userId = currentUserProvider.currentUserId();
-        return ResponseEntity.ok(updateUseCase.execute(
+        return ResponseEntity.ok(UserProfileResponse.from(updateUseCase.execute(
                 userId,
                 request.displayName(),
                 request.preferredReciterId(),
                 request.language()
-        ));
+        )));
     }
 }
