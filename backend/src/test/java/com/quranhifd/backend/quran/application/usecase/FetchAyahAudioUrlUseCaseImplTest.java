@@ -50,7 +50,7 @@ class FetchAyahAudioUrlUseCaseImplTest {
         when(audioUrlResolver.resolve(reciterId, surahRank, ayahRank))
                 .thenReturn(Optional.of(expectedUri));
 
-        assertEquals(Optional.of(expectedUri), useCase.execute(reciterId, ayahId));
+        assertEquals(Optional.of(expectedUri), useCase.execute(reciterId.reciterId(), ayahId.ayahId()));
         verify(audioUrlResolver).resolve(reciterId, surahRank, ayahRank);
     }
 
@@ -61,7 +61,7 @@ class FetchAyahAudioUrlUseCaseImplTest {
 
         when(reciterRepository.findById(reciterId)).thenReturn(Optional.empty());
 
-        assertTrue(useCase.execute(reciterId, ayahId).isEmpty());
+        assertTrue(useCase.execute(reciterId.reciterId(), ayahId.ayahId()).isEmpty());
         verifyNoInteractions(ayahRepository, surahRepository, audioUrlResolver);
     }
 
@@ -74,7 +74,7 @@ class FetchAyahAudioUrlUseCaseImplTest {
                 .thenReturn(Optional.of(new Reciter(reciterId, "Reciter", "reciter")));
         when(ayahRepository.findById(ayahId)).thenReturn(Optional.empty());
 
-        assertTrue(useCase.execute(reciterId, ayahId).isEmpty());
+        assertTrue(useCase.execute(reciterId.reciterId(), ayahId.ayahId()).isEmpty());
         verifyNoInteractions(surahRepository, audioUrlResolver);
     }
 
@@ -96,7 +96,7 @@ class FetchAyahAudioUrlUseCaseImplTest {
                 )));
         when(surahRepository.findById(surahId)).thenReturn(Optional.empty());
 
-        assertTrue(useCase.execute(reciterId, ayahId).isEmpty());
+        assertTrue(useCase.execute(reciterId.reciterId(), ayahId.ayahId()).isEmpty());
         verifyNoInteractions(audioUrlResolver);
     }
 }

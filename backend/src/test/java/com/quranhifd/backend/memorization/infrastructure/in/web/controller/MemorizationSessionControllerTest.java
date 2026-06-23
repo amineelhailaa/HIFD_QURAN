@@ -1,7 +1,8 @@
 package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
+import com.quranhifd.backend.memorization.application.dto.AdvanceBlockPhaseInput;
 import com.quranhifd.backend.memorization.application.dto.BlockResult;
 import com.quranhifd.backend.memorization.application.dto.SessionResult;
 import com.quranhifd.backend.memorization.application.exception.SessionNotFoundException;
@@ -60,7 +61,7 @@ class MemorizationSessionControllerTest {
     @Test
     void advanceBlockPhaseReturns200() throws Exception {
         BlockResult block = new BlockResult(blockUuid, List.of(), BlockPhase.PRACTICE, 1, false);
-        when(advanceBlockPhaseUseCase.execute(any(), eq(new SessionId(sessionUuid)), eq(new BlockId(blockUuid)), eq(BlockPhase.PRACTICE)))
+        when(advanceBlockPhaseUseCase.execute(eq(new AdvanceBlockPhaseInput(studentUuid, sessionUuid, blockUuid, BlockPhase.PRACTICE))))
                 .thenReturn(block);
 
         String body = objectMapper.writeValueAsString(Map.of("targetPhase", "PRACTICE"));
@@ -75,7 +76,7 @@ class MemorizationSessionControllerTest {
 
     @Test
     void advanceBlockPhaseReturns404WhenSessionNotFound() throws Exception {
-        when(advanceBlockPhaseUseCase.execute(any(), any(), any(), any()))
+        when(advanceBlockPhaseUseCase.execute(any()))
                 .thenThrow(new SessionNotFoundException(new SessionId(sessionUuid)));
 
         String body = objectMapper.writeValueAsString(Map.of("targetPhase", "PRACTICE"));
@@ -89,7 +90,7 @@ class MemorizationSessionControllerTest {
 
     @Test
     void advanceBlockPhaseReturns409WhenInvalidTransition() throws Exception {
-        when(advanceBlockPhaseUseCase.execute(any(), any(), any(), any()))
+        when(advanceBlockPhaseUseCase.execute(any()))
                 .thenThrow(new InvalidPhaseTransitionException(BlockPhase.LEARN, BlockPhase.COMPLETED));
 
         String body = objectMapper.writeValueAsString(Map.of("targetPhase", "COMPLETED"));
@@ -103,7 +104,7 @@ class MemorizationSessionControllerTest {
 
     @Test
     void completeSessionReturns204() throws Exception {
-        doNothing().when(completeSessionUseCase).execute(any(), eq(new SessionId(sessionUuid)));
+        doNothing().when(completeSessionUseCase).execute(any(), eq(sessionUuid));
 
         mockMvc.perform(post("/api/v1/memorization/sessions/" + sessionUuid + "/complete"))
                 .andExpect(status().isNoContent());
@@ -132,7 +133,7 @@ class MemorizationSessionControllerTest {
     @Test
     void getSessionReturns200() throws Exception {
         SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, List.of());
-        when(getSessionDetailsUseCase.execute(any(), eq(new SessionId(sessionUuid)))).thenReturn(session);
+        when(getSessionDetailsUseCase.execute(any(), eq(sessionUuid))).thenReturn(session);
 
         mockMvc.perform(get("/api/v1/memorization/sessions/" + sessionUuid))
                 .andExpect(status().isOk())

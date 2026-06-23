@@ -34,7 +34,7 @@ class GetSurahDetailsUseCaseImplTest {
         when(surahRepository.findByRank(new SurahRank(2))).thenReturn(Optional.of(surah));
         when(ayahRepository.findBySurahId(surahId)).thenReturn(ayahs(surahId, 25));
 
-        SurahDetailsResult result = useCase.execute(new SurahRank(2), PageRequest.of(1, 10));
+        SurahDetailsResult result = useCase.execute(2, PageRequest.of(1, 10));
 
         assertEquals(2, result.surah().rank());
         assertEquals(10, result.ayahs().getContent().size());
@@ -47,7 +47,7 @@ class GetSurahDetailsUseCaseImplTest {
         when(surahRepository.findByRank(new SurahRank(2))).thenReturn(Optional.empty());
 
         assertThrows(SurahNotFoundException.class,
-                () -> useCase.execute(new SurahRank(2), PageRequest.of(0, 10)));
+                () -> useCase.execute(2, PageRequest.of(0, 10)));
     }
 
     private List<Ayah> ayahs(SurahId surahId, int count) {

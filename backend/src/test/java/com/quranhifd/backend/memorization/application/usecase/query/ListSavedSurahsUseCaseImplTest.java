@@ -28,8 +28,10 @@ class ListSavedSurahsUseCaseImplTest {
 
     @Test
     void returnsDistinctSortedSavedSurahRanks() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
-        PlanId planId = new PlanId(UUID.randomUUID());
+        UUID studentUuid = UUID.randomUUID();
+        UUID planUuid = UUID.randomUUID();
+        StudentId studentId = new StudentId(studentUuid);
+        PlanId planId = new PlanId(planUuid);
 
         Plan plan = Plan.create(planId, studentId, new ReciterId(UUID.randomUUID()),
                 Direction.FRONT_TO_BACK, new AyahsPerBlock(5), new BlocksPerSession(3),
@@ -39,15 +41,17 @@ class ListSavedSurahsUseCaseImplTest {
 
         when(accessPolicy.requireOwnedPlan(any(), any())).thenReturn(plan);
 
-        List<Integer> result = useCase.execute(studentId, planId);
+        List<Integer> result = useCase.execute(studentUuid, planUuid);
 
         assertEquals(List.of(2, 3), result);
     }
 
     @Test
     void returnsEmptyWhenNoSavedSurahs() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
-        PlanId planId = new PlanId(UUID.randomUUID());
+        UUID studentUuid = UUID.randomUUID();
+        UUID planUuid = UUID.randomUUID();
+        StudentId studentId = new StudentId(studentUuid);
+        PlanId planId = new PlanId(planUuid);
 
         Plan plan = Plan.create(planId, studentId, new ReciterId(UUID.randomUUID()),
                 Direction.FRONT_TO_BACK, new AyahsPerBlock(5), new BlocksPerSession(3),
@@ -55,7 +59,7 @@ class ListSavedSurahsUseCaseImplTest {
 
         when(accessPolicy.requireOwnedPlan(any(), any())).thenReturn(plan);
 
-        assertEquals(List.of(), useCase.execute(studentId, planId));
+        assertEquals(List.of(), useCase.execute(studentUuid, planUuid));
     }
 
     private static List<com.quranhifd.backend.memorization.domain.values.AyahRef> refs(int surahRank, int count) {

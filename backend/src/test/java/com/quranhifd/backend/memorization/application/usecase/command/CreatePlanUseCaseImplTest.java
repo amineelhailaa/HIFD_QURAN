@@ -55,7 +55,7 @@ class CreatePlanUseCaseImplTest {
         when(planRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(streakRepository.findByStudentId(any())).thenReturn(Optional.empty());
 
-        PlanId result = useCase.execute(input(reciterId));
+        UUID result = useCase.execute(input(reciterId));
 
         assertNotNull(result);
         verify(planRepository).save(any(Plan.class));

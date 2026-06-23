@@ -8,7 +8,6 @@ import com.quranhifd.backend.memorization.application.port.in.query.GetStudentSt
 import com.quranhifd.backend.memorization.domain.values.Direction;
 import com.quranhifd.backend.memorization.domain.values.PlanStatus;
 import com.quranhifd.backend.memorization.domain.values.SessionStatus;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -35,7 +34,7 @@ class GetMemorizationDashboardUseCaseImplTest {
 
     @Test
     void aggregatesAllPartsWhenActivePlanExists() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentId = UUID.randomUUID();
         UUID planUuid = UUID.randomUUID();
         var plan = new PlanSummaryResult(planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, 2, 15, LocalDateTime.now());
         var progress = new PlanProgressResult(planUuid, PlanStatus.IN_PROGRESS, 1, 0, 2, 15, 10, 1.0);
@@ -56,7 +55,7 @@ class GetMemorizationDashboardUseCaseImplTest {
 
     @Test
     void skipsProgressAndSessionWhenNoActivePlan() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentId = UUID.randomUUID();
         var streak = new StreakResult(0, 0, null, false);
         when(getActivePlanUseCase.execute(studentId)).thenReturn(Optional.empty());
         when(getStudentStreakUseCase.execute(studentId)).thenReturn(streak);

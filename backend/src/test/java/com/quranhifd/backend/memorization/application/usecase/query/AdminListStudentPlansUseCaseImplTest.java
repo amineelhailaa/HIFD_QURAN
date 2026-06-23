@@ -2,7 +2,6 @@ package com.quranhifd.backend.memorization.application.usecase.query;
 
 import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
 import com.quranhifd.backend.memorization.application.port.in.query.ListStudentPlansUseCase;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -18,7 +17,7 @@ class AdminListStudentPlansUseCaseImplTest {
 
     @Test
     void delegatesToListStudentPlans() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentId = UUID.randomUUID();
         List<PlanSummaryResult> expected = List.of();
         when(listStudentPlansUseCase.execute(studentId)).thenReturn(expected);
 

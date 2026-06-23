@@ -1,7 +1,7 @@
 package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.memorization.application.dto.PlanDetailsResult;
 import com.quranhifd.backend.memorization.application.dto.PlanProgressResult;
 import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
@@ -70,7 +70,7 @@ class MemorizationPlanControllerTest {
     @Test
     void createPlanReturns201WithLocation() throws Exception {
         UUID reciterId = UUID.randomUUID();
-        when(createPlanUseCase.execute(any())).thenReturn(new PlanId(planUuid));
+        when(createPlanUseCase.execute(any())).thenReturn(planUuid);
 
         String body = objectMapper.writeValueAsString(Map.of(
                 "reciterId", reciterId,
@@ -145,7 +145,7 @@ class MemorizationPlanControllerTest {
         PlanProgressResult progress = new PlanProgressResult(
                 planUuid, PlanStatus.IN_PROGRESS, 120, 15, 3, 20, 6101, 1.93
         );
-        when(getPlanProgressUseCase.execute(any(), eq(new PlanId(planUuid)))).thenReturn(progress);
+        when(getPlanProgressUseCase.execute(any(), eq(planUuid))).thenReturn(progress);
 
         mockMvc.perform(get("/api/v1/memorization/plans/" + planUuid + "/progress"))
                 .andExpect(status().isOk())
@@ -200,7 +200,7 @@ class MemorizationPlanControllerTest {
     void nextSessionReturns200() throws Exception {
         UUID sessionUuid = UUID.randomUUID();
         SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, List.of());
-        when(getNextSessionUseCase.execute(any(), eq(new PlanId(planUuid)))).thenReturn(session);
+        when(getNextSessionUseCase.execute(any(), eq(planUuid))).thenReturn(session);
 
         mockMvc.perform(post("/api/v1/memorization/plans/" + planUuid + "/sessions/next"))
                 .andExpect(status().isOk())
@@ -224,7 +224,7 @@ class MemorizationPlanControllerTest {
                 planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK,
                 5, 3, 2, 15, 120, 15, LocalDateTime.now()
         );
-        when(getPlanDetailsUseCase.execute(any(), eq(new PlanId(planUuid)))).thenReturn(details);
+        when(getPlanDetailsUseCase.execute(any(), eq(planUuid))).thenReturn(details);
 
         mockMvc.perform(get("/api/v1/memorization/plans/" + planUuid))
                 .andExpect(status().isOk())
@@ -246,7 +246,7 @@ class MemorizationPlanControllerTest {
 
     @Test
     void listSavedSurahsReturnsSortedArray() throws Exception {
-        when(listSavedSurahsUseCase.execute(any(), eq(new PlanId(planUuid))))
+        when(listSavedSurahsUseCase.execute(any(), eq(planUuid)))
                 .thenReturn(List.of(2, 5, 9));
 
         mockMvc.perform(get("/api/v1/memorization/plans/" + planUuid + "/saved-surahs"))
@@ -259,7 +259,7 @@ class MemorizationPlanControllerTest {
     void getActiveSessionReturns200WhenPresent() throws Exception {
         UUID sessionUuid = UUID.randomUUID();
         SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, List.of());
-        when(getActiveSessionUseCase.execute(any(), eq(new PlanId(planUuid))))
+        when(getActiveSessionUseCase.execute(any(), eq(planUuid)))
                 .thenReturn(Optional.of(session));
 
         mockMvc.perform(get("/api/v1/memorization/plans/" + planUuid + "/sessions/active"))
@@ -269,7 +269,7 @@ class MemorizationPlanControllerTest {
 
     @Test
     void getActiveSessionReturns204WhenNone() throws Exception {
-        when(getActiveSessionUseCase.execute(any(), eq(new PlanId(planUuid))))
+        when(getActiveSessionUseCase.execute(any(), eq(planUuid)))
                 .thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/v1/memorization/plans/" + planUuid + "/sessions/active"))

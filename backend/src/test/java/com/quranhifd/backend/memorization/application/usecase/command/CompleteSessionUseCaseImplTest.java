@@ -47,65 +47,65 @@ class CompleteSessionUseCaseImplTest {
 
     @Test
     void completingSessionRecordsStreakForToday() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentId = UUID.randomUUID();
         Plan plan = Plan.create(
-                new PlanId(UUID.randomUUID()), studentId, new ReciterId(UUID.randomUUID()), Direction.FRONT_TO_BACK,
+                new PlanId(UUID.randomUUID()), new StudentId(studentId), new ReciterId(UUID.randomUUID()), Direction.FRONT_TO_BACK,
                 new AyahsPerBlock(3), new BlocksPerSession(2), BOUNDARIES,
                 LocalDateTime.of(2026, 6, 21, 10, 0));
 
         Session session = completedSession(plan);
 
-        when(accessPolicy.requireOwnedSessionWithPlan(studentId, session.getId()))
+        when(accessPolicy.requireOwnedSessionWithPlan(new StudentId(studentId), session.getId()))
                 .thenReturn(new MemorizationAccessPolicy.OwnedSession(session, plan));
         when(quranReferencePort.getAllSurahBoundaries()).thenReturn(List.of(
                 new SurahBoundaryData(1, 7),
                 new SurahBoundaryData(2, 5),
                 new SurahBoundaryData(3, 3)));
-        when(streakRepository.findByStudentId(studentId)).thenReturn(Optional.empty());
+        when(streakRepository.findByStudentId(new StudentId(studentId))).thenReturn(Optional.empty());
 
-        useCase.execute(studentId, session.getId());
+        useCase.execute(studentId, session.getId().id());
 
         ArgumentCaptor<Streak> captor = ArgumentCaptor.forClass(Streak.class);
         verify(streakRepository).save(captor.capture());
         Streak saved = captor.getValue();
         assertEquals(1, saved.getCurrentStreak());
         assertEquals(LocalDate.now(), saved.getLastActiveDate());
-        verify(streakActivityLogRepository).recordActivity(studentId, LocalDate.now());
+        verify(streakActivityLogRepository).recordActivity(new StudentId(studentId), LocalDate.now());
     }
 
     @Test
     void advancesExistingStreakOnConsecutiveDay() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentId = UUID.randomUUID();
         Plan plan = Plan.create(
-                new PlanId(UUID.randomUUID()), studentId, new ReciterId(UUID.randomUUID()), Direction.FRONT_TO_BACK,
+                new PlanId(UUID.randomUUID()), new StudentId(studentId), new ReciterId(UUID.randomUUID()), Direction.FRONT_TO_BACK,
                 new AyahsPerBlock(3), new BlocksPerSession(2), BOUNDARIES,
                 LocalDateTime.of(2026, 6, 21, 10, 0));
 
         Session session = completedSession(plan);
-        Streak existing = Streak.reconstitute(studentId, 4, 4, LocalDate.now().minusDays(1));
+        Streak existing = Streak.reconstitute(new StudentId(studentId), 4, 4, LocalDate.now().minusDays(1));
 
-        when(accessPolicy.requireOwnedSessionWithPlan(studentId, session.getId()))
+        when(accessPolicy.requireOwnedSessionWithPlan(new StudentId(studentId), session.getId()))
                 .thenReturn(new MemorizationAccessPolicy.OwnedSession(session, plan));
         when(quranReferencePort.getAllSurahBoundaries()).thenReturn(List.of(
                 new SurahBoundaryData(1, 7),
                 new SurahBoundaryData(2, 5),
                 new SurahBoundaryData(3, 3)));
-        when(streakRepository.findByStudentId(studentId)).thenReturn(Optional.of(existing));
+        when(streakRepository.findByStudentId(new StudentId(studentId))).thenReturn(Optional.of(existing));
 
-        useCase.execute(studentId, session.getId());
+        useCase.execute(studentId, session.getId().id());
 
         ArgumentCaptor<Streak> captor = ArgumentCaptor.forClass(Streak.class);
         verify(streakRepository).save(captor.capture());
         assertEquals(5, captor.getValue().getCurrentStreak());
-        verify(streakActivityLogRepository).recordActivity(studentId, LocalDate.now());
+        verify(streakActivityLogRepository).recordActivity(new StudentId(studentId), LocalDate.now());
     }
 
     @Test
     void rejectsSessionOwnedByAnotherStudent() {
-        StudentId attacker = new StudentId(UUID.randomUUID());
-        SessionId sessionId = new SessionId(UUID.randomUUID());
+        UUID attacker = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
 
-        when(accessPolicy.requireOwnedSessionWithPlan(attacker, sessionId))
+        when(accessPolicy.requireOwnedSessionWithPlan(new StudentId(attacker), new SessionId(sessionId)))
                 .thenThrow(new PlanNotFoundException(new PlanId(UUID.randomUUID())));
 
         assertThrows(PlanNotFoundException.class, () -> useCase.execute(attacker, sessionId));

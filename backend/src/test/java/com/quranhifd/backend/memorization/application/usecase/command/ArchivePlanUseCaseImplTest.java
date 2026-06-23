@@ -18,11 +18,11 @@ class ArchivePlanUseCaseImplTest {
 
     @Test
     void archivesOwnedPlan() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
-        PlanId planId = new PlanId(UUID.randomUUID());
+        UUID studentId = UUID.randomUUID();
+        UUID planId = UUID.randomUUID();
         Plan plan = mock(Plan.class);
 
-        when(accessPolicy.requireOwnedPlan(studentId, planId)).thenReturn(plan);
+        when(accessPolicy.requireOwnedPlan(new StudentId(studentId), new PlanId(planId))).thenReturn(plan);
 
         useCase.execute(studentId, planId);
 

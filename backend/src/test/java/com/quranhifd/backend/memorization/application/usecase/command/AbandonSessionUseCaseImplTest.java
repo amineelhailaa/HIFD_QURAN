@@ -18,11 +18,11 @@ class AbandonSessionUseCaseImplTest {
 
     @Test
     void deletesOwnedSession() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
-        SessionId sessionId = new SessionId(UUID.randomUUID());
+        UUID studentId = UUID.randomUUID();
+        UUID sessionId = UUID.randomUUID();
         Session session = mock(Session.class);
 
-        when(accessPolicy.requireOwnedSession(studentId, sessionId)).thenReturn(session);
+        when(accessPolicy.requireOwnedSession(new StudentId(studentId), new SessionId(sessionId))).thenReturn(session);
 
         useCase.execute(studentId, sessionId);
 

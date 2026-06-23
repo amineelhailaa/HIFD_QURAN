@@ -1,6 +1,6 @@
 package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.memorization.application.dto.*;
 import com.quranhifd.backend.memorization.application.port.in.query.GetMemorizationDashboardUseCase;
 import com.quranhifd.backend.memorization.domain.values.Direction;

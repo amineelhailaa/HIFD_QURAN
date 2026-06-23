@@ -21,11 +21,12 @@ class GetStudentStreakUseCaseImplTest {
 
     @Test
     void mapsStoredStreakToResult() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentUuid = UUID.randomUUID();
+        StudentId studentId = new StudentId(studentUuid);
         Streak streak = Streak.reconstitute(studentId, 5, 9, LocalDate.now());
         when(streakRepository.findByStudentId(studentId)).thenReturn(Optional.of(streak));
 
-        StreakResult result = useCase.execute(studentId);
+        StreakResult result = useCase.execute(studentUuid);
 
         assertEquals(5, result.currentStreak());
         assertEquals(9, result.longestStreak());
@@ -34,11 +35,12 @@ class GetStudentStreakUseCaseImplTest {
 
     @Test
     void completedTodayIsFalseWhenLastActiveIsNotToday() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentUuid = UUID.randomUUID();
+        StudentId studentId = new StudentId(studentUuid);
         Streak streak = Streak.reconstitute(studentId, 2, 4, LocalDate.now().minusDays(1));
         when(streakRepository.findByStudentId(studentId)).thenReturn(Optional.of(streak));
 
-        StreakResult result = useCase.execute(studentId);
+        StreakResult result = useCase.execute(studentUuid);
 
         assertFalse(result.completedToday());
         assertEquals(2, result.currentStreak());
@@ -46,10 +48,11 @@ class GetStudentStreakUseCaseImplTest {
 
     @Test
     void absentStreakYieldsZeroedResult() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentUuid = UUID.randomUUID();
+        StudentId studentId = new StudentId(studentUuid);
         when(streakRepository.findByStudentId(studentId)).thenReturn(Optional.empty());
 
-        StreakResult result = useCase.execute(studentId);
+        StreakResult result = useCase.execute(studentUuid);
 
         assertEquals(0, result.currentStreak());
         assertEquals(0, result.longestStreak());

@@ -75,7 +75,7 @@ class QuranControllerTest {
     void getSurahDetailsReturnsNestedPagedAyahs() throws Exception {
         var summary = new SurahSummaryResult(UUID.randomUUID(), 2, "Al-Baqarah", 286);
         var ayah = new AyahResult(UUID.randomUUID(), summary.id(), 1, "content", 1);
-        when(getSurahDetailsUseCase.execute(eq(new SurahRank(2)), any()))
+        when(getSurahDetailsUseCase.execute(eq(2), any()))
                 .thenReturn(new SurahDetailsResult(
                         summary,
                         new PageImpl<>(List.of(ayah), PageRequest.of(0, 10), 286)));
@@ -89,7 +89,7 @@ class QuranControllerTest {
 
     @Test
     void getSurahDetailsReturns404WhenMissing() throws Exception {
-        when(getSurahDetailsUseCase.execute(eq(new SurahRank(50)), any()))
+        when(getSurahDetailsUseCase.execute(eq(50), any()))
                 .thenThrow(new SurahNotFoundException(new SurahRank(50)));
 
         mockMvc.perform(get("/api/v1/quran/surahs/50"))
@@ -99,6 +99,9 @@ class QuranControllerTest {
 
     @Test
     void getSurahDetailsReturns400WhenRankOutOfRange() throws Exception {
+        when(getSurahDetailsUseCase.execute(eq(200), any()))
+                .thenThrow(new IllegalArgumentException("Surah rank must be between 1 and 114"));
+
         mockMvc.perform(get("/api/v1/quran/surahs/200"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
@@ -109,7 +112,7 @@ class QuranControllerTest {
         UUID ayahId = UUID.randomUUID();
         var summary = new SurahSummaryResult(UUID.randomUUID(), 1, "Al-Fatiha", 7);
         var ayah = new AyahResult(ayahId, summary.id(), 1, "content", 1);
-        when(getAyahUseCase.execute(new AyahId(ayahId)))
+        when(getAyahUseCase.execute(ayahId))
                 .thenReturn(new AyahDetailsResult(ayah, summary));
 
         mockMvc.perform(get("/api/v1/quran/ayahs/" + ayahId))
@@ -134,7 +137,7 @@ class QuranControllerTest {
         UUID reciterId = UUID.randomUUID();
         when(listRecitersUseCase.execute())
                 .thenReturn(List.of(new ReciterResult(reciterId, "ar.alafasy", "Mishary Alafasy")));
-        when(fetchAyahAudioUrlUseCase.execute(new ReciterId(reciterId), new AyahId(ayahId)))
+        when(fetchAyahAudioUrlUseCase.execute(reciterId, ayahId))
                 .thenReturn(Optional.of(URI.create("https://cdn.example/2/255.mp3")));
 
         mockMvc.perform(get("/api/v1/quran/ayahs/" + ayahId + "/audio"))
@@ -150,7 +153,7 @@ class QuranControllerTest {
         UUID reciterId = UUID.randomUUID();
         when(listRecitersUseCase.execute())
                 .thenReturn(List.of(new ReciterResult(reciterId, "ar.alafasy", "Mishary Alafasy")));
-        when(fetchAyahAudioUrlUseCase.execute(new ReciterId(reciterId), new AyahId(ayahId)))
+        when(fetchAyahAudioUrlUseCase.execute(reciterId, ayahId))
                 .thenReturn(Optional.empty());
 
         mockMvc.perform(get("/api/v1/quran/ayahs/" + ayahId + "/audio"))
@@ -162,7 +165,7 @@ class QuranControllerTest {
     void getAyahByReferenceReturnsDetails() throws Exception {
         var summary = new SurahSummaryResult(UUID.randomUUID(), 2, "Al-Baqarah", 286);
         var ayah = new AyahResult(UUID.randomUUID(), summary.id(), 255, "content", 42);
-        when(getAyahByReferenceUseCase.execute(new SurahRank(2), new AyahRankInSurah(255)))
+        when(getAyahByReferenceUseCase.execute(2, 255))
                 .thenReturn(new AyahDetailsResult(ayah, summary));
 
         mockMvc.perform(get("/api/v1/quran/surahs/2/ayahs/255"))
@@ -173,7 +176,7 @@ class QuranControllerTest {
 
     @Test
     void getAyahByReferenceReturns404WhenMissing() throws Exception {
-        when(getAyahByReferenceUseCase.execute(new SurahRank(2), new AyahRankInSurah(300)))
+        when(getAyahByReferenceUseCase.execute(2, 300))
                 .thenThrow(new AyahNotFoundException(new SurahRank(2), new AyahRankInSurah(300)));
 
         mockMvc.perform(get("/api/v1/quran/surahs/2/ayahs/300"))
@@ -183,6 +186,9 @@ class QuranControllerTest {
 
     @Test
     void getAyahByReferenceReturns400WhenSurahRankOutOfRange() throws Exception {
+        when(getAyahByReferenceUseCase.execute(eq(200), anyInt()))
+                .thenThrow(new IllegalArgumentException("Surah rank must be between 1 and 114"));
+
         mockMvc.perform(get("/api/v1/quran/surahs/200/ayahs/1"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("BAD_REQUEST"));
@@ -191,7 +197,7 @@ class QuranControllerTest {
     @Test
     void listAyahsByPageReturnsArray() throws Exception {
         var ayah = new AyahResult(UUID.randomUUID(), UUID.randomUUID(), 1, "content", 1);
-        when(listAyahsByPageUseCase.execute(new PageNumber(1)))
+        when(listAyahsByPageUseCase.execute(1))
                 .thenReturn(List.of(ayah));
 
         mockMvc.perform(get("/api/v1/quran/pages/1/ayahs"))
@@ -201,6 +207,9 @@ class QuranControllerTest {
 
     @Test
     void listAyahsByPageReturns400WhenPageOutOfRange() throws Exception {
+        when(listAyahsByPageUseCase.execute(700))
+                .thenThrow(new IllegalArgumentException("Quran max page is 604"));
+
         mockMvc.perform(get("/api/v1/quran/pages/700/ayahs"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("BAD_REQUEST"));

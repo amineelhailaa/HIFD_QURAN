@@ -1,6 +1,6 @@
 package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
-import com.quranhifd.backend.identity.application.port.in.CurrentUserProvider;
+import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.memorization.application.dto.StreakResult;
 import com.quranhifd.backend.memorization.application.port.in.query.GetStreakHistoryUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.GetStudentStreakUseCase;

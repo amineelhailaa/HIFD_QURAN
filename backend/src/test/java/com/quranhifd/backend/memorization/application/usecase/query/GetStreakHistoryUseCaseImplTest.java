@@ -19,24 +19,25 @@ class GetStreakHistoryUseCaseImplTest {
 
     @Test
     void returnsActivityDatesInRange() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentUuid = UUID.randomUUID();
+        StudentId studentId = new StudentId(studentUuid);
         LocalDate from = LocalDate.of(2026, 6, 1);
         LocalDate to = LocalDate.of(2026, 6, 30);
         List<LocalDate> expected = List.of(LocalDate.of(2026, 6, 5), LocalDate.of(2026, 6, 10));
 
         when(repository.findActivityDates(studentId, from, to)).thenReturn(expected);
 
-        List<LocalDate> result = useCase.execute(studentId, from, to);
+        List<LocalDate> result = useCase.execute(studentUuid, from, to);
 
         assertEquals(expected, result);
     }
 
     @Test
     void throwsExceptionWhenFromAfterTo() {
-        StudentId studentId = new StudentId(UUID.randomUUID());
+        UUID studentUuid = UUID.randomUUID();
         LocalDate from = LocalDate.of(2026, 6, 30);
         LocalDate to = LocalDate.of(2026, 6, 1);
 
-        assertThrows(IllegalArgumentException.class, () -> useCase.execute(studentId, from, to));
+        assertThrows(IllegalArgumentException.class, () -> useCase.execute(studentUuid, from, to));
     }
 }
