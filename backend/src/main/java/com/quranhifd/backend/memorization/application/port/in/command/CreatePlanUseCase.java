@@ -1,8 +1,9 @@
 package com.quranhifd.backend.memorization.application.port.in.command;
 
 import com.quranhifd.backend.memorization.application.dto.CreatePlanInput;
-import com.quranhifd.backend.memorization.domain.values.PlanId;
+
+import java.util.UUID;
 
 public interface CreatePlanUseCase {
-    PlanId execute(CreatePlanInput input);
+    UUID execute(CreatePlanInput input);
 }

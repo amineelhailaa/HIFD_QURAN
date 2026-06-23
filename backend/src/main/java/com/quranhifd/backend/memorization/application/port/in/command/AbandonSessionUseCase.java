@@ -1,8 +1,7 @@
 package com.quranhifd.backend.memorization.application.port.in.command;
 
-import com.quranhifd.backend.memorization.domain.values.SessionId;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
+import java.util.UUID;
 
 public interface AbandonSessionUseCase {
-    void execute(StudentId studentId, SessionId sessionId);
+    void execute(UUID studentId, UUID sessionId);
 }

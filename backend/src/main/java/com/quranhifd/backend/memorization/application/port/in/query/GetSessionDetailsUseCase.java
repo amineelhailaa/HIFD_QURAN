@@ -1,9 +1,9 @@
 package com.quranhifd.backend.memorization.application.port.in.query;
 
 import com.quranhifd.backend.memorization.application.dto.SessionResult;
-import com.quranhifd.backend.memorization.domain.values.SessionId;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
+
+import java.util.UUID;
 
 public interface GetSessionDetailsUseCase {
-    SessionResult execute(StudentId studentId, SessionId sessionId);
+    SessionResult execute(UUID studentId, UUID sessionId);
 }

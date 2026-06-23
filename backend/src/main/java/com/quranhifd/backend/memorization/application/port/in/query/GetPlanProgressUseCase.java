@@ -1,9 +1,9 @@
 package com.quranhifd.backend.memorization.application.port.in.query;
 
 import com.quranhifd.backend.memorization.application.dto.PlanProgressResult;
-import com.quranhifd.backend.memorization.domain.values.PlanId;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
+
+import java.util.UUID;
 
 public interface GetPlanProgressUseCase {
-    PlanProgressResult execute(StudentId studentId, PlanId planId);
+    PlanProgressResult execute(UUID studentId, UUID planId);
 }

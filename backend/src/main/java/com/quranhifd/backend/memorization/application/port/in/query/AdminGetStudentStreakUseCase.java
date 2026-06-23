@@ -1,8 +1,9 @@
 package com.quranhifd.backend.memorization.application.port.in.query;
 
 import com.quranhifd.backend.memorization.application.dto.StreakResult;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
+
+import java.util.UUID;
 
 public interface AdminGetStudentStreakUseCase {
-    StreakResult execute(StudentId studentId);
+    StreakResult execute(UUID studentId);
 }
