@@ -3,7 +3,8 @@ package com.quranhifd.backend.memorization.application.usecase.query;
 import com.quranhifd.backend.memorization.application.dto.StreakResult;
 import com.quranhifd.backend.memorization.application.port.in.query.AdminGetStudentStreakUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.GetStudentStreakUseCase;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
+
+import java.util.UUID;
 
 public class AdminGetStudentStreakUseCaseImpl implements AdminGetStudentStreakUseCase {
     private final GetStudentStreakUseCase getStudentStreakUseCase;
@@ -13,7 +14,7 @@ public class AdminGetStudentStreakUseCaseImpl implements AdminGetStudentStreakUs
     }
 
     @Override
-    public StreakResult execute(StudentId studentId) {
+    public StreakResult execute(UUID studentId) {
         return getStudentStreakUseCase.execute(studentId);
     }
 }

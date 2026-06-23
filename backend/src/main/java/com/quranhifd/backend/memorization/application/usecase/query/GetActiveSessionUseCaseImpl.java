@@ -10,6 +10,7 @@ import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public class GetActiveSessionUseCaseImpl implements GetActiveSessionUseCase {
 
@@ -26,9 +27,11 @@ public class GetActiveSessionUseCaseImpl implements GetActiveSessionUseCase {
     }
 
     @Override
-    public Optional<SessionResult> execute(StudentId studentId, PlanId planId) {
-        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
-        return sessionRepository.findActiveByPlanId(planId)
+    public Optional<SessionResult> execute(UUID studentId, UUID planId) {
+        StudentId sId = new StudentId(studentId);
+        PlanId pId = new PlanId(planId);
+        Plan plan = accessPolicy.requireOwnedPlan(sId, pId);
+        return sessionRepository.findActiveByPlanId(pId)
                 .map(session -> sessionResultAssembler.toResult(session, plan.getReciterId()));
     }
 }

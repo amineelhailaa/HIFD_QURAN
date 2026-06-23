@@ -7,6 +7,8 @@ import com.quranhifd.backend.memorization.application.service.SessionResultAssem
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 
+import java.util.UUID;
+
 public class GetSessionDetailsUseCaseImpl implements GetSessionDetailsUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -19,9 +21,9 @@ public class GetSessionDetailsUseCaseImpl implements GetSessionDetailsUseCase {
     }
 
     @Override
-    public SessionResult execute(StudentId studentId, SessionId sessionId) {
+    public SessionResult execute(UUID studentId, UUID sessionId) {
         MemorizationAccessPolicy.OwnedSession owned =
-                accessPolicy.requireOwnedSessionWithPlan(studentId, sessionId);
+                accessPolicy.requireOwnedSessionWithPlan(new StudentId(studentId), new SessionId(sessionId));
         return sessionResultAssembler.toResult(owned.session(), owned.plan().getReciterId());
     }
 }

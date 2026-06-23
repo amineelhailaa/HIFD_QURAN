@@ -8,6 +8,7 @@ import com.quranhifd.backend.memorization.domain.values.AyahRef;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 
 import java.util.List;
+import java.util.UUID;
 
 public class ListStudentPlansUseCaseImpl implements ListStudentPlansUseCase {
 
@@ -18,8 +19,8 @@ public class ListStudentPlansUseCaseImpl implements ListStudentPlansUseCase {
     }
 
     @Override
-    public List<PlanSummaryResult> execute(StudentId studentId) {
-        return planRepository.findAllByStudentId(studentId).stream()
+    public List<PlanSummaryResult> execute(UUID studentId) {
+        return planRepository.findAllByStudentId(new StudentId(studentId)).stream()
                 .map(ListStudentPlansUseCaseImpl::toSummary)
                 .toList();
     }

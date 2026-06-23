@@ -3,9 +3,9 @@ package com.quranhifd.backend.memorization.application.usecase.query;
 import com.quranhifd.backend.memorization.application.dto.PlanSummaryResult;
 import com.quranhifd.backend.memorization.application.port.in.query.AdminListStudentPlansUseCase;
 import com.quranhifd.backend.memorization.application.port.in.query.ListStudentPlansUseCase;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
 
 import java.util.List;
+import java.util.UUID;
 
 public class AdminListStudentPlansUseCaseImpl implements AdminListStudentPlansUseCase {
     private final ListStudentPlansUseCase listStudentPlansUseCase;
@@ -15,7 +15,7 @@ public class AdminListStudentPlansUseCaseImpl implements AdminListStudentPlansUs
     }
 
     @Override
-    public List<PlanSummaryResult> execute(StudentId studentId) {
+    public List<PlanSummaryResult> execute(UUID studentId) {
         return listStudentPlansUseCase.execute(studentId);
     }
 }

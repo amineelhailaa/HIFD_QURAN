@@ -15,6 +15,7 @@ import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public class SaveSurahUseCaseImpl implements SaveSurahUseCase {
 
@@ -34,8 +35,10 @@ public class SaveSurahUseCaseImpl implements SaveSurahUseCase {
     }
 
     @Override
-    public void execute(StudentId studentId, PlanId planId, int surahRank) {
-        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
+    public void execute(UUID studentId, UUID planId, int surahRank) {
+        StudentId sId = new StudentId(studentId);
+        PlanId pId = new PlanId(planId);
+        Plan plan = accessPolicy.requireOwnedPlan(sId, pId);
 
         List<AyahRef> surahRefs = quranReferencePort.getAyahRefsBySurahRank(surahRank);
         plan.saveSurah(surahRank, surahRefs);
@@ -46,7 +49,7 @@ public class SaveSurahUseCaseImpl implements SaveSurahUseCase {
                 .toList();
         plan.recomputePosition(boundaries);
 
-        Optional<Session> active = sessionRepository.findActiveByPlanId(planId);
+        Optional<Session> active = sessionRepository.findActiveByPlanId(pId);
         active.ifPresent(sessionRepository::delete);
 
         planRepository.save(plan);

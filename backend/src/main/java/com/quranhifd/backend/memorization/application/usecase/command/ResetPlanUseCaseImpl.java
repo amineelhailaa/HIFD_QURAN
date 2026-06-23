@@ -14,6 +14,7 @@ import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public class ResetPlanUseCaseImpl implements ResetPlanUseCase {
 
@@ -33,8 +34,10 @@ public class ResetPlanUseCaseImpl implements ResetPlanUseCase {
     }
 
     @Override
-    public void execute(StudentId studentId, PlanId planId) {
-        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
+    public void execute(UUID studentId, UUID planId) {
+        StudentId sId = new StudentId(studentId);
+        PlanId pId = new PlanId(planId);
+        Plan plan = accessPolicy.requireOwnedPlan(sId, pId);
 
         List<SurahBoundaryData> data = quranReferencePort.getAllSurahBoundaries();
         List<SurahBoundary> boundaries = data.stream()
@@ -43,7 +46,7 @@ public class ResetPlanUseCaseImpl implements ResetPlanUseCase {
 
         plan.reset(boundaries);
 
-        Optional<Session> active = sessionRepository.findActiveByPlanId(planId);
+        Optional<Session> active = sessionRepository.findActiveByPlanId(pId);
         active.ifPresent(sessionRepository::delete);
 
         planRepository.save(plan);

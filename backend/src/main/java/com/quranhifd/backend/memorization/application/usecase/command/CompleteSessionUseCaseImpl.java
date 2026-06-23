@@ -18,6 +18,7 @@ import com.quranhifd.backend.memorization.domain.values.SurahBoundary;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
 
@@ -43,8 +44,11 @@ public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
     }
 
     @Override
-    public void execute(StudentId studentId, SessionId sessionId) {
-        MemorizationAccessPolicy.OwnedSession owned = accessPolicy.requireOwnedSessionWithPlan(studentId, sessionId);
+    public void execute(UUID studentId, UUID sessionId) {
+        StudentId sId = new StudentId(studentId);
+        SessionId sessId = new SessionId(sessionId);
+
+        MemorizationAccessPolicy.OwnedSession owned = accessPolicy.requireOwnedSessionWithPlan(sId, sessId);
         Session session = owned.session();
         Plan plan = owned.plan();
 
@@ -59,11 +63,11 @@ public class CompleteSessionUseCaseImpl implements CompleteSessionUseCase {
         sessionRepository.save(session);
         planRepository.save(plan);
 
-        Streak streak = streakRepository.findByStudentId(studentId)
-                .orElseGet(() -> Streak.create(studentId));
+        Streak streak = streakRepository.findByStudentId(sId)
+                .orElseGet(() -> Streak.create(sId));
         streak.recordCompletion(LocalDate.now());
         streakRepository.save(streak);
 
-        streakActivityLogRepository.recordActivity(studentId, LocalDate.now());
+        streakActivityLogRepository.recordActivity(sId, LocalDate.now());
     }
 }

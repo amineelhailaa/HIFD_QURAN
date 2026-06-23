@@ -39,10 +39,12 @@ public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
     }
 
     @Override
-    public SessionResult execute(StudentId studentId, PlanId planId) {
-        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
+    public SessionResult execute(UUID studentId, UUID planId) {
+        StudentId sId = new StudentId(studentId);
+        PlanId pId = new PlanId(planId);
+        Plan plan = accessPolicy.requireOwnedPlan(sId, pId);
 
-        Optional<Session> active = sessionRepository.findActiveByPlanId(planId);
+        Optional<Session> active = sessionRepository.findActiveByPlanId(pId);
         if (active.isPresent()) {
             return sessionResultAssembler.toResult(active.get(), plan.getReciterId());
         }
@@ -52,11 +54,11 @@ public class GetNextSessionUseCaseImpl implements GetNextSessionUseCase {
                 .map(d -> new SurahBoundary(d.surahRank(), d.ayahCount()))
                 .toList();
 
-        SessionId sessionId = new SessionId(UUID.randomUUID());
+        SessionId sessionIdObj = new SessionId(UUID.randomUUID());
         Supplier<BlockId> blockIdSupplier = () -> new BlockId(UUID.randomUUID());
 
         Session session = sessionGenerator.generate(
-                plan, boundaries, sessionId, blockIdSupplier, LocalDateTime.now());
+                plan, boundaries, sessionIdObj, blockIdSupplier, LocalDateTime.now());
         session = sessionRepository.save(session);
         return sessionResultAssembler.toResult(session, plan.getReciterId());
     }

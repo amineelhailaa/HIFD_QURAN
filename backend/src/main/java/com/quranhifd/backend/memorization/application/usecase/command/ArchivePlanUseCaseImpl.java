@@ -7,6 +7,8 @@ import com.quranhifd.backend.memorization.domain.repository.PlanRepository;
 import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 
+import java.util.UUID;
+
 public class ArchivePlanUseCaseImpl implements ArchivePlanUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -18,8 +20,10 @@ public class ArchivePlanUseCaseImpl implements ArchivePlanUseCase {
     }
 
     @Override
-    public void execute(StudentId studentId, PlanId planId) {
-        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
+    public void execute(UUID studentId, UUID planId) {
+        StudentId sId = new StudentId(studentId);
+        PlanId pId = new PlanId(planId);
+        Plan plan = accessPolicy.requireOwnedPlan(sId, pId);
         plan.archive();
         planRepository.save(plan);
     }

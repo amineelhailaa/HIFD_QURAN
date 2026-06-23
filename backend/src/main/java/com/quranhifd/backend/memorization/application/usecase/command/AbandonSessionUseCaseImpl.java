@@ -7,6 +7,8 @@ import com.quranhifd.backend.memorization.domain.repository.SessionRepository;
 import com.quranhifd.backend.memorization.domain.values.SessionId;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 
+import java.util.UUID;
+
 public class AbandonSessionUseCaseImpl implements AbandonSessionUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -18,8 +20,10 @@ public class AbandonSessionUseCaseImpl implements AbandonSessionUseCase {
     }
 
     @Override
-    public void execute(StudentId studentId, SessionId sessionId) {
-        Session session = accessPolicy.requireOwnedSession(studentId, sessionId);
+    public void execute(UUID studentId, UUID sessionId) {
+        StudentId sId = new StudentId(studentId);
+        SessionId sessId = new SessionId(sessionId);
+        Session session = accessPolicy.requireOwnedSession(sId, sessId);
         sessionRepository.delete(session);
     }
 }

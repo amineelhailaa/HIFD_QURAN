@@ -7,6 +7,7 @@ import com.quranhifd.backend.memorization.domain.repository.StreakRepository;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 public class GetStudentStreakUseCaseImpl implements GetStudentStreakUseCase {
 
@@ -17,8 +18,8 @@ public class GetStudentStreakUseCaseImpl implements GetStudentStreakUseCase {
     }
 
     @Override
-    public StreakResult execute(StudentId studentId) {
-        return streakRepository.findByStudentId(studentId)
+    public StreakResult execute(UUID studentId) {
+        return streakRepository.findByStudentId(new StudentId(studentId))
                 .map(this::toResult)
                 .orElseGet(() -> new StreakResult(0, 0, null, false));
     }

@@ -7,6 +7,7 @@ import com.quranhifd.backend.memorization.domain.values.PlanStatus;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public class GetActivePlanUseCaseImpl implements GetActivePlanUseCase {
 
@@ -17,8 +18,8 @@ public class GetActivePlanUseCaseImpl implements GetActivePlanUseCase {
     }
 
     @Override
-    public Optional<PlanSummaryResult> execute(StudentId studentId) {
-        return planRepository.findAllByStudentId(studentId).stream()
+    public Optional<PlanSummaryResult> execute(UUID studentId) {
+        return planRepository.findAllByStudentId(new StudentId(studentId)).stream()
                 .filter(p -> p.getStatus() == PlanStatus.IN_PROGRESS)
                 .findFirst()
                 .map(ListStudentPlansUseCaseImpl::toSummary);

@@ -10,6 +10,7 @@ import com.quranhifd.backend.memorization.domain.values.StudentId;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class ListSavedSurahsUseCaseImpl implements ListSavedSurahsUseCase {
 
@@ -20,8 +21,8 @@ public class ListSavedSurahsUseCaseImpl implements ListSavedSurahsUseCase {
     }
 
     @Override
-    public List<Integer> execute(StudentId studentId, PlanId planId) {
-        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
+    public List<Integer> execute(UUID studentId, UUID planId) {
+        Plan plan = accessPolicy.requireOwnedPlan(new StudentId(studentId), new PlanId(planId));
 
         return plan.getAyahStates().entrySet().stream()
                 .filter(e -> e.getValue() == ProgressStatus.SKIPPED)

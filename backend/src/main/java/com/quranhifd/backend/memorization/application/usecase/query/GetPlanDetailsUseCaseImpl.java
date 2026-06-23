@@ -9,6 +9,8 @@ import com.quranhifd.backend.memorization.domain.values.PlanId;
 import com.quranhifd.backend.memorization.domain.values.ProgressStatus;
 import com.quranhifd.backend.memorization.domain.values.StudentId;
 
+import java.util.UUID;
+
 public class GetPlanDetailsUseCaseImpl implements GetPlanDetailsUseCase {
 
     private final MemorizationAccessPolicy accessPolicy;
@@ -18,8 +20,8 @@ public class GetPlanDetailsUseCaseImpl implements GetPlanDetailsUseCase {
     }
 
     @Override
-    public PlanDetailsResult execute(StudentId studentId, PlanId planId) {
-        Plan plan = accessPolicy.requireOwnedPlan(studentId, planId);
+    public PlanDetailsResult execute(UUID studentId, UUID planId) {
+        Plan plan = accessPolicy.requireOwnedPlan(new StudentId(studentId), new PlanId(planId));
 
         int memorized = (int) plan.getAyahStates().values().stream()
                 .filter(s -> s == ProgressStatus.MEMORIZED).count();

@@ -6,6 +6,7 @@ import com.quranhifd.backend.memorization.domain.values.StudentId;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 public class GetStreakHistoryUseCaseImpl implements GetStreakHistoryUseCase {
 
@@ -16,10 +17,10 @@ public class GetStreakHistoryUseCaseImpl implements GetStreakHistoryUseCase {
     }
 
     @Override
-    public List<LocalDate> execute(StudentId studentId, LocalDate from, LocalDate to) {
+    public List<LocalDate> execute(UUID studentId, LocalDate from, LocalDate to) {
         if (from != null && to != null && from.isAfter(to)) {
             throw new IllegalArgumentException("from date must not be after to date");
         }
-        return repository.findActivityDates(studentId, from, to);
+        return repository.findActivityDates(new StudentId(studentId), from, to);
     }
 }

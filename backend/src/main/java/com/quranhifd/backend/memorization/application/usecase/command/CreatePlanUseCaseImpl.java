@@ -31,7 +31,7 @@ public class CreatePlanUseCaseImpl implements CreatePlanUseCase {
     }
 
     @Override
-    public PlanId execute(CreatePlanInput input) {
+    public UUID execute(CreatePlanInput input) {
         StudentId studentId = new StudentId(input.studentId());
 
         if (!quranReferencePort.reciterExists(input.reciterId())) {
@@ -65,6 +65,6 @@ public class CreatePlanUseCaseImpl implements CreatePlanUseCase {
         streakRepository.findByStudentId(studentId)
                 .orElseGet(() -> streakRepository.save(Streak.create(studentId)));
 
-        return plan.getId();
+        return plan.getId().id();
     }
 }

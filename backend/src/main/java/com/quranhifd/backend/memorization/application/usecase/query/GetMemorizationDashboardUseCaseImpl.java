@@ -2,10 +2,9 @@ package com.quranhifd.backend.memorization.application.usecase.query;
 
 import com.quranhifd.backend.memorization.application.dto.*;
 import com.quranhifd.backend.memorization.application.port.in.query.*;
-import com.quranhifd.backend.memorization.domain.values.PlanId;
-import com.quranhifd.backend.memorization.domain.values.StudentId;
 
 import java.util.Optional;
+import java.util.UUID;
 
 public class GetMemorizationDashboardUseCaseImpl implements GetMemorizationDashboardUseCase {
 
@@ -25,14 +24,14 @@ public class GetMemorizationDashboardUseCaseImpl implements GetMemorizationDashb
     }
 
     @Override
-    public DashboardResult execute(StudentId studentId) {
+    public DashboardResult execute(UUID studentId) {
         Optional<PlanSummaryResult> activePlan = getActivePlanUseCase.execute(studentId);
         StreakResult streak = getStudentStreakUseCase.execute(studentId);
 
         Optional<PlanProgressResult> progress = activePlan
-                .map(plan -> getPlanProgressUseCase.execute(studentId, new PlanId(plan.planId())));
+                .map(plan -> getPlanProgressUseCase.execute(studentId, plan.planId()));
         Optional<SessionResult> activeSession = activePlan
-                .flatMap(plan -> getActiveSessionUseCase.execute(studentId, new PlanId(plan.planId())));
+                .flatMap(plan -> getActiveSessionUseCase.execute(studentId, plan.planId()));
 
         return new DashboardResult(activePlan, progress, activeSession, streak);
     }
