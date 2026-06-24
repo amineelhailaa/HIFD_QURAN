@@ -25,3 +25,30 @@ audio:
 
 server:
   port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    doc-expansion: none
+    display-request-duration: true
+  api-docs:
+    path: /v3/api-docs
+  show-actuator: false
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  group-configs:
+    - group: quran
+      display-name: "📖 Quran Data"
+      paths-to-match: /api/v1/quran/**
+    - group: identity
+      display-name: "👤 Identity & User Profile"
+      paths-to-match: /api/v1/identity/**, /api/v1/health
+    - group: memorization
+      display-name: "📝 Memorization (Student)"
+      paths-to-match: /api/v1/memorization/**
+    - group: admin
+      display-name: "🔧 Admin"
+      paths-to-match: /api/v1/admin/**
+
