@@ -2,10 +2,20 @@ package com.quranhifd.backend.memorization.infrastructure.in.web.dto;
 
 import com.quranhifd.backend.memorization.application.dto.DashboardResult;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "Aggregated student dashboard overview")
 public record DashboardResponse(
+        @Schema(description = "Details of the currently active plan (null if no active plan exists)", nullable = true)
         PlanSummaryResponse activePlan,
+
+        @Schema(description = "Progress metrics of the active plan (null if no active plan exists)", nullable = true)
         PlanProgressResponse progress,
+
+        @Schema(description = "Details of the currently active study session (null if no active session exists)", nullable = true)
         SessionResponse activeSession,
+
+        @Schema(description = "Student's current memorization streak statistics")
         StreakResponse streak
 ) {
     public static DashboardResponse from(DashboardResult result) {
