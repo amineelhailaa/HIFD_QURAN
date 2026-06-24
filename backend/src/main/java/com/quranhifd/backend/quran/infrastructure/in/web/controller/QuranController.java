@@ -4,6 +4,12 @@ import com.quranhifd.backend.quran.application.dto.*;
 import com.quranhifd.backend.quran.application.exception.AyahNotFoundException;
 import com.quranhifd.backend.quran.application.port.in.*;
 import com.quranhifd.backend.quran.infrastructure.in.web.dto.*;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,6 +21,10 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/quran")
+@Tag(name = "Quran Data API",
+        description = """
+                Endpoints for retrieving Quranic text data, including Surahs, Ayahs, Reciters, and audio providers.
+                """)
 public class QuranController {
 
     private final ListSurahsUseCase listSurahsUseCase;
@@ -53,9 +63,12 @@ public class QuranController {
     }
 
     @GetMapping("/surahs")
+    @Operation(summary = "List Surahs", description = "List all Surahs with pagination.")
+    @ApiResponse(responseCode = "200", description = "Surahs retrieved successfully.")
+    @ApiResponse(responseCode = "400", description = "Invalid page parameters.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     public PagedResponse<SurahSummaryResponse> listSurahs(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "12") int size
+            @RequestParam(defaultValue = "0") @Parameter(description = "Zero-based page index", example = "0") int page,
+            @RequestParam(defaultValue = "12") @Parameter(description = "Number of records per page", example = "12") int size
     ) {
         return PagedResponse.from(
                 listSurahsUseCase.execute(pageable(page, size)).map(SurahSummaryResponse::from)
@@ -63,10 +76,14 @@ public class QuranController {
     }
 
     @GetMapping("/surahs/{surahRank}")
+    @Operation(summary = "Get Surah details", description = "Get detailed information about a specific Surah by its rank, including a paginated list of its Ayahs.")
+    @ApiResponse(responseCode = "200", description = "Surah details retrieved successfully.")
+    @ApiResponse(responseCode = "400", description = "Invalid page parameters.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "404", description = "Surah not found.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     public SurahDetailsResponse getSurahDetails(
-            @PathVariable int surahRank,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @PathVariable @Parameter(description = "The rank/number of the Surah (1 to 114)", example = "1") int surahRank,
+            @RequestParam(defaultValue = "0") @Parameter(description = "Zero-based page index for Ayahs", example = "0") int page,
+            @RequestParam(defaultValue = "10") @Parameter(description = "Number of Ayahs per page", example = "10") int size
     ) {
         return SurahDetailsResponse.from(
                 getSurahDetailsUseCase.execute(surahRank, pageable(page, size))
@@ -74,20 +91,33 @@ public class QuranController {
     }
 
     @GetMapping("/ayahs/{ayahId}")
-    public AyahDetailsResponse getAyah(@PathVariable UUID ayahId) {
+    @Operation(summary = "Get Ayah by ID", description = "Get detailed information about a specific Ayah by its unique UUID.")
+    @ApiResponse(responseCode = "200", description = "Ayah details retrieved successfully.")
+    @ApiResponse(responseCode = "404", description = "Ayah not found.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    public AyahDetailsResponse getAyah(
+            @PathVariable @Parameter(description = "The UUID of the Ayah", example = "123e4567-e89b-12d3-a456-426614174000") UUID ayahId
+    ) {
         return AyahDetailsResponse.from(getAyahUseCase.execute(ayahId));
     }
 
     @GetMapping("/surahs/{surahRank}/ayahs/{ayahRank}")
+    @Operation(summary = "Get Ayah by reference", description = "Get detailed information about an Ayah by its Surah rank and Ayah rank within that Surah.")
+    @ApiResponse(responseCode = "200", description = "Ayah details retrieved successfully.")
+    @ApiResponse(responseCode = "404", description = "Surah or Ayah not found.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     public AyahDetailsResponse getAyahByReference(
-            @PathVariable int surahRank,
-            @PathVariable int ayahRank
+            @PathVariable @Parameter(description = "The rank of the Surah (1 to 114)", example = "1") int surahRank,
+            @PathVariable @Parameter(description = "The rank of the Ayah within the Surah", example = "1") int ayahRank
     ) {
         return AyahDetailsResponse.from(getAyahByReferenceUseCase.execute(surahRank, ayahRank));
     }
 
     @GetMapping("/pages/{pageNumber}/ayahs")
-    public List<AyahResponse> listAyahsByPage(@PathVariable int pageNumber) {
+    @Operation(summary = "List Ayahs by Mushaf page", description = "Retrieve all Ayahs located on a specific page of the standard Mushaf (1 to 604).")
+    @ApiResponse(responseCode = "200", description = "Ayahs retrieved successfully.")
+    @ApiResponse(responseCode = "400", description = "Invalid page number.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    public List<AyahResponse> listAyahsByPage(
+            @PathVariable @Parameter(description = "Mushaf page number (1 to 604)", example = "1") int pageNumber
+    ) {
         return listAyahsByPageUseCase.execute(pageNumber)
                 .stream()
                 .map(AyahResponse::from)
@@ -95,11 +125,14 @@ public class QuranController {
     }
 
     @GetMapping("/search")
+    @Operation(summary = "Search Ayahs", description = "Search Ayahs by text content with optional filtering by Surah and pagination.")
+    @ApiResponse(responseCode = "200", description = "Search results retrieved successfully.")
+    @ApiResponse(responseCode = "400", description = "Invalid parameters.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     public PagedResponse<AyahResponse> searchAyahs(
-            @RequestParam String q,
-            @RequestParam(required = false) Integer surahRank,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam @Parameter(description = "Arabic text query to search for", example = "الحمد") String q,
+            @RequestParam(required = false) @Parameter(description = "Optional Surah rank to filter results", example = "1") Integer surahRank,
+            @RequestParam(defaultValue = "0") @Parameter(description = "Zero-based page index", example = "0") int page,
+            @RequestParam(defaultValue = "10") @Parameter(description = "Number of results per page", example = "10") int size
     ) {
         return PagedResponse.from(
                 searchAyahsUseCase.execute(q, surahRank, page, size).map(AyahResponse::from)
@@ -107,6 +140,8 @@ public class QuranController {
     }
 
     @GetMapping("/reciters")
+    @Operation(summary = "List Reciters", description = "Retrieve a list of all available Quran reciters.")
+    @ApiResponse(responseCode = "200", description = "Reciters retrieved successfully.")
     public List<ReciterResponse> listReciters() {
         return listRecitersUseCase.execute()
                 .stream()
@@ -115,6 +150,8 @@ public class QuranController {
     }
 
     @GetMapping("/audio/providers")
+    @Operation(summary = "List Audio Providers", description = "Retrieve a list of all supported audio providers.")
+    @ApiResponse(responseCode = "200", description = "Audio providers retrieved successfully.")
     public List<AudioProviderResponse> listAudioProviders() {
         return listAudioProvidersUseCase.execute()
                 .stream()
@@ -123,10 +160,15 @@ public class QuranController {
     }
 
     @GetMapping("/ayahs/{ayahId}/audio")
-    public AyahAudioUrlResponse getAyahAudio(@PathVariable UUID ayahId) {
+    @Operation(summary = "Get Ayah audio URL", description = "Get the audio playback URL for a specific Ayah using the default reciter.")
+    @ApiResponse(responseCode = "200", description = "Audio URL retrieved successfully.")
+    @ApiResponse(responseCode = "404", description = "Ayah not found.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    public AyahAudioUrlResponse getAyahAudio(
+            @PathVariable @Parameter(description = "The UUID of the Ayah", example = "123e4567-e89b-12d3-a456-426614174000") UUID ayahId
+    ) {
         UUID defaultReciterId = resolveDefaultReciterId();
         URI audioUrl = fetchAyahAudioUrlUseCase.execute(defaultReciterId, ayahId)
-                .orElseThrow(() -> new AyahNotFoundException(ayahId)); // This will break because exception expects AyahId, let's fix the exception
+                .orElseThrow(() -> new AyahNotFoundException(ayahId));
         return new AyahAudioUrlResponse(ayahId, defaultReciterId, audioUrl);
     }
 
