@@ -15,7 +15,7 @@ function Header() {
         </a>
         <Navbar isOpen={isOpen} onToggle={() => setIsOpen((open) => !open)} />
         <div className="site-header__actions">
-          <Button variant="primary" size="small">Start Memorizing</Button>
+          <Button as="a" href="/memorization-plan" variant="primary" size="small">Start Memorizing</Button>
           <Button variant="ghost" size="small">Sign In</Button>
         </div>
       </div>

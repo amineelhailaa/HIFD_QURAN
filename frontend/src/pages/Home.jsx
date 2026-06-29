@@ -71,7 +71,7 @@ function Home() {
               </p>
               <div className="hero-section__rule" />
               <div className="hero-section__actions">
-                <Button variant="primary">Start Hifd</Button>
+                <Button as="a" href="/memorization-plan" variant="primary">Start Hifd</Button>
                 <Button variant="outline">Discover the Method</Button>
               </div>
             </div>
