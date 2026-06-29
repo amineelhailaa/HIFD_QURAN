@@ -2,6 +2,7 @@ package com.quranhifd.backend.identity.infrastructure.in.web.controller;
 
 import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.identity.application.port.in.GetCurrentUserProfileUseCase;
+import com.quranhifd.backend.identity.application.port.in.CompleteCurrentUserSignupRoleUseCase;
 import com.quranhifd.backend.identity.application.port.in.SyncCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.application.port.in.UpdateCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.infrastructure.in.web.dto.SyncUserProfileRequest;
@@ -26,16 +27,19 @@ import java.util.UUID;
 public class UserProfileController {
 
     private final SyncCurrentUserProfileUseCase syncUseCase;
+    private final CompleteCurrentUserSignupRoleUseCase completeSignupRoleUseCase;
     private final GetCurrentUserProfileUseCase getUseCase;
     private final UpdateCurrentUserProfileUseCase updateUseCase;
     private final CurrentUserProvider currentUserProvider;
 
     public UserProfileController(
             SyncCurrentUserProfileUseCase syncUseCase,
+            CompleteCurrentUserSignupRoleUseCase completeSignupRoleUseCase,
             GetCurrentUserProfileUseCase getUseCase,
             UpdateCurrentUserProfileUseCase updateUseCase,
             CurrentUserProvider currentUserProvider) {
         this.syncUseCase = syncUseCase;
+        this.completeSignupRoleUseCase = completeSignupRoleUseCase;
         this.getUseCase = getUseCase;
         this.updateUseCase = updateUseCase;
         this.currentUserProvider = currentUserProvider;
@@ -49,6 +53,17 @@ public class UserProfileController {
     public ResponseEntity<Void> sync(@RequestBody SyncUserProfileRequest request) {
         UUID userId = currentUserProvider.currentUserId();
         syncUseCase.execute(userId, request.displayName());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/signup-role")
+    @Operation(summary = "Complete signup role", description = "Assigns the initial self-service Keycloak role from the accountType selected on the Keycloak registration page. The selected role cannot be changed by calling this endpoint again.")
+    @ApiResponse(responseCode = "204", description = "Signup role selected successfully.")
+    @ApiResponse(responseCode = "400", description = "Invalid role.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "401", description = "Unauthorized - Bearer token is missing or invalid.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "409", description = "Signup role already selected.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    public ResponseEntity<Void> completeSignupRole() {
+        completeSignupRoleUseCase.execute(currentUserProvider.currentUser());
         return ResponseEntity.noContent().build();
     }
 

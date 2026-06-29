@@ -1,6 +1,7 @@
 package com.quranhifd.backend.identity.infrastructure.in.web.exception;
 
 import com.quranhifd.backend.identity.domain.exception.UserProfileNotFoundException;
+import com.quranhifd.backend.identity.domain.exception.SignupRoleAlreadySelectedException;
 import com.quranhifd.backend.identity.infrastructure.in.web.controller.UserProfileController;
 import com.quranhifd.backend.identity.infrastructure.in.web.dto.ApiErrorResponse;
 import org.springframework.http.HttpStatus;
@@ -21,5 +22,11 @@ public class IdentityExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleBadRequest(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.of("BAD_REQUEST", ex.getMessage()));
+    }
+
+    @ExceptionHandler(SignupRoleAlreadySelectedException.class)
+    public ResponseEntity<ApiErrorResponse> handleConflict(SignupRoleAlreadySelectedException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.of("SIGNUP_ROLE_ALREADY_SELECTED", ex.getMessage()));
     }
 }
