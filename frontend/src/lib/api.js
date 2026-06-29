@@ -1,31 +1,21 @@
+import {getKeycloakToken} from './keycloak.js'
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
 
-const TOKEN_KEYS = [
-  'access_token',
-  'accessToken',
-  'token',
-  'jwt',
-  'keycloak-token',
-]
-
-function readAuthToken() {
-  if (typeof window === 'undefined') {
-    return null
+function buildApiUrl(path) {
+  if (!path.startsWith('/api/') || path.startsWith('//')) {
+    throw new Error('API requests must use relative paths.')
   }
 
-  for (const key of TOKEN_KEYS) {
-    const value = window.localStorage.getItem(key) ?? window.sessionStorage.getItem(key)
-    if (value) {
-      return value.replace(/^Bearer\s+/i, '')
-    }
-  }
-
-  return null
+  return new URL(path, API_BASE_URL).toString()
 }
 
 async function request(path, options = {}) {
-  const token = readAuthToken()
+  const shouldAttachToken = options.auth !== false
+  const token = shouldAttachToken ? await getKeycloakToken() : null
   const headers = new Headers(options.headers)
+  const fetchOptions = {...options}
+  delete fetchOptions.auth
 
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json')
@@ -38,8 +28,8 @@ async function request(path, options = {}) {
   let response
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
+    response = await fetch(buildApiUrl(path), {
+      ...fetchOptions,
       headers,
     })
   } catch (networkError) {
@@ -67,7 +57,24 @@ async function request(path, options = {}) {
 }
 
 export function listReciters() {
-  return request('/api/v1/quran/reciters')
+  return request('/api/v1/quran/reciters', {auth: false})
+}
+
+export function getReciterAyahAudio(reciterId, ayahId) {
+  return request(`/api/v1/quran/reciters/${reciterId}/ayahs/${ayahId}/audio`, {auth: false})
+}
+
+export function syncCurrentUserProfile(profile) {
+  return request('/api/v1/identity/me/sync', {
+    method: 'POST',
+    body: JSON.stringify(profile),
+  })
+}
+
+export function completeSignupRole() {
+  return request('/api/v1/identity/me/signup-role', {
+    method: 'POST',
+  })
 }
 
 export function getMemorizationDashboard() {

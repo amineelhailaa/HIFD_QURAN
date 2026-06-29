@@ -1,15 +1,29 @@
+import {Navigate, Route, Routes} from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import MemorizationPlanPage from './pages/MemorizationPlanPage.jsx'
+import SignupCompletePage from './pages/SignupCompletePage.jsx'
 import RamadanCursor from './components/ui/RamadanCursor.jsx'
 import ScrollAtmosphere from './components/ui/ScrollAtmosphere.jsx'
+import RequireRole from './routes/RequireRole.jsx'
 
 function App() {
-  const isPlanPage = window.location.pathname === '/memorization-plan'
-
   return (
     <>
       <ScrollAtmosphere />
-      {isPlanPage ? <MemorizationPlanPage /> : <Home />}
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/signup/complete" element={<SignupCompletePage />} />
+        <Route
+          path="/start-memorizing"
+          element={(
+            <RequireRole role="STUDENT">
+              <MemorizationPlanPage />
+            </RequireRole>
+          )}
+        />
+        <Route path="/memorization-plan" element={<Navigate to="/start-memorizing" replace />} />
+        <Route path="*" element={<Home />} />
+      </Routes>
       <RamadanCursor />
     </>
   )

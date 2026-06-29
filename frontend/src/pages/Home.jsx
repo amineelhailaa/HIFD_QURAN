@@ -1,3 +1,4 @@
+import {Link} from 'react-router-dom'
 import Footer from '../components/layout/Footer.jsx'
 import Header from '../components/layout/Header.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -29,8 +30,8 @@ const methodCards = [
 
 const featureCards = [
   {
-    title: 'Personalized Plan',
-    text: 'A schedule shaped around your pace, goals, and available daily time.',
+    title: 'Personalized Learning',
+    text: 'A rhythm shaped around your pace, goals, and available daily time.',
     icon: icons.personalizedPlan,
   },
   {
@@ -71,7 +72,7 @@ function Home() {
               </p>
               <div className="hero-section__rule" />
               <div className="hero-section__actions">
-                <Button as="a" href="/memorization-plan" variant="primary">Start Hifd</Button>
+                <Button as={Link} to="/start-memorizing" variant="primary">Start Memorizing</Button>
                 <Button variant="outline">Discover the Method</Button>
               </div>
             </div>
