@@ -172,6 +172,19 @@ public class QuranController {
         return new AyahAudioUrlResponse(ayahId, defaultReciterId, audioUrl);
     }
 
+    @GetMapping("/reciters/{reciterId}/ayahs/{ayahId}/audio")
+    @Operation(summary = "Get reciter Ayah audio URL", description = "Get the audio playback URL for a specific Ayah using the selected reciter.")
+    @ApiResponse(responseCode = "200", description = "Audio URL retrieved successfully.")
+    @ApiResponse(responseCode = "404", description = "Ayah or reciter audio not found.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    public AyahAudioUrlResponse getReciterAyahAudio(
+            @PathVariable @Parameter(description = "The UUID of the reciter", example = "987f6543-e89b-12d3-a456-426614174000") UUID reciterId,
+            @PathVariable @Parameter(description = "The UUID of the Ayah", example = "123e4567-e89b-12d3-a456-426614174000") UUID ayahId
+    ) {
+        URI audioUrl = fetchAyahAudioUrlUseCase.execute(reciterId, ayahId)
+                .orElseThrow(() -> new AyahNotFoundException(ayahId));
+        return new AyahAudioUrlResponse(ayahId, reciterId, audioUrl);
+    }
+
     private UUID resolveDefaultReciterId() {
         return listRecitersUseCase.execute()
                 .stream()

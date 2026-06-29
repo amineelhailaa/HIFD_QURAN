@@ -3,8 +3,10 @@ package com.quranhifd.backend.identity.infrastructure.in.web.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.quranhifd.backend.identity.application.dto.UserProfileResult;
 import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
+import com.quranhifd.backend.identity.domain.values.AuthenticatedUser;
 import com.quranhifd.backend.identity.domain.exception.UserProfileNotFoundException;
 import com.quranhifd.backend.identity.application.port.in.GetCurrentUserProfileUseCase;
+import com.quranhifd.backend.identity.application.port.in.CompleteCurrentUserSignupRoleUseCase;
 import com.quranhifd.backend.identity.application.port.in.SyncCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.application.port.in.UpdateCurrentUserProfileUseCase;
 import com.quranhifd.backend.identity.infrastructure.in.web.dto.SyncUserProfileRequest;
@@ -17,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.UUID;
+import java.util.Set;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -28,6 +31,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UserProfileControllerTest {
 
     private final SyncCurrentUserProfileUseCase syncUseCase = mock(SyncCurrentUserProfileUseCase.class);
+    private final CompleteCurrentUserSignupRoleUseCase completeSignupRoleUseCase = mock(CompleteCurrentUserSignupRoleUseCase.class);
     private final GetCurrentUserProfileUseCase getUseCase = mock(GetCurrentUserProfileUseCase.class);
     private final UpdateCurrentUserProfileUseCase updateUseCase = mock(UpdateCurrentUserProfileUseCase.class);
     private final CurrentUserProvider currentUserProvider = mock(CurrentUserProvider.class);
@@ -41,11 +45,22 @@ class UserProfileControllerTest {
     void setUp() {
         when(currentUserProvider.currentUserId()).thenReturn(userId);
         UserProfileController controller = new UserProfileController(
-                syncUseCase, getUseCase, updateUseCase, currentUserProvider
+                syncUseCase, completeSignupRoleUseCase, getUseCase, updateUseCase, currentUserProvider
         );
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new IdentityExceptionHandler())
                 .build();
+    }
+
+    @Test
+    void completeSignupRoleReturns204() throws Exception {
+        AuthenticatedUser user = new AuthenticatedUser(userId, Set.of());
+        when(currentUserProvider.currentUser()).thenReturn(user);
+
+        mockMvc.perform(post("/api/v1/identity/me/signup-role"))
+                .andExpect(status().isNoContent());
+
+        verify(completeSignupRoleUseCase).execute(user);
     }
 
     @Test
