@@ -9,6 +9,7 @@ import {icons} from '../assets/icons/index.js'
 import quranMoshaf from '../assets/images/quran-moshaf.png'
 import useHeroMotion from '../hooks/useHeroMotion.js'
 import useInView from '../hooks/useInView.js'
+import useAuth from '../auth/useAuth.js'
 
 const methodCards = [
   {
@@ -49,6 +50,8 @@ const featureCards = [
 function Home() {
   const heroRef = useHeroMotion()
   const {ref: exploreRef, isVisible: isExploreVisible} = useInView()
+  const {authenticated, hasRole} = useAuth()
+  const dashboardCta = authenticated && hasRole('STUDENT')
 
   return (
     <div className="home">
@@ -72,7 +75,9 @@ function Home() {
               </p>
               <div className="hero-section__rule" />
               <div className="hero-section__actions">
-                <Button as={Link} to="/start-memorizing" variant="primary">Start Memorizing</Button>
+                <Button as={Link} to={dashboardCta ? '/dashboard' : '/start-memorizing'} variant="primary">
+                  {dashboardCta ? 'Open Dashboard' : 'Start Memorizing'}
+                </Button>
                 <Button variant="outline">Discover the Method</Button>
               </div>
             </div>

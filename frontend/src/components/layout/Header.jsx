@@ -20,7 +20,7 @@ function Header() {
         <Navbar isOpen={isOpen} onToggle={() => setIsOpen((open) => !open)} />
         <div className="site-header__actions">
           {canStartMemorizing && (
-            <Button as={Link} to="/start-memorizing" variant="primary" size="small">Start Memorizing</Button>
+            <Button as={Link} to="/dashboard" variant="primary" size="small">Dashboard</Button>
           )}
           {!authenticated && (
             <Button onClick={register} variant="outline" size="small">Sign Up</Button>

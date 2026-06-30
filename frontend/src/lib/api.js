@@ -88,6 +88,22 @@ export function createMemorizationPlan(plan) {
   })
 }
 
+export function listMemorizationPlans() {
+  return request('/api/v1/memorization/plans')
+}
+
+export function resetMemorizationPlan(planId) {
+  return request(`/api/v1/memorization/plans/${planId}/reset`, {
+    method: 'POST',
+  })
+}
+
+export function archiveMemorizationPlan(planId) {
+  return request(`/api/v1/memorization/plans/${planId}/archive`, {
+    method: 'POST',
+  })
+}
+
 export function startNextSession(planId) {
   return request(`/api/v1/memorization/plans/${planId}/sessions/next`, {
     method: 'POST',
