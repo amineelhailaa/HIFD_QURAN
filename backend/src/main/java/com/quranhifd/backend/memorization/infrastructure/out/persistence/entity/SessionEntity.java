@@ -1,10 +1,16 @@
 package com.quranhifd.backend.memorization.infrastructure.out.persistence.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -30,6 +36,10 @@ public class SessionEntity {
     @Column(name = "completed_at")
     private LocalDateTime completedAt;
 
+    @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("blockOrder ASC")
+    private List<BlockEntity> blocks = new ArrayList<>();
+
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
     public UUID getPlanId() { return planId; }
@@ -42,4 +52,6 @@ public class SessionEntity {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getCompletedAt() { return completedAt; }
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
+    public List<BlockEntity> getBlocks() { return blocks; }
+    public void setBlocks(List<BlockEntity> blocks) { this.blocks = blocks; }
 }
