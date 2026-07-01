@@ -1,6 +1,7 @@
 import {Navigate, Route, Routes} from 'react-router-dom'
 import Home from './pages/Home.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import SessionLessonPage from './pages/SessionLessonPage.jsx'
 import MemorizationPlanPage from './pages/MemorizationPlanPage.jsx'
 import SignupCompletePage from './pages/SignupCompletePage.jsx'
 import RamadanCursor from './components/ui/RamadanCursor.jsx'
@@ -27,6 +28,14 @@ function App() {
           element={(
             <RequireRole role="STUDENT">
               <MemorizationPlanPage />
+            </RequireRole>
+          )}
+        />
+        <Route
+          path="/memorization/session/:sessionId"
+          element={(
+            <RequireRole role="STUDENT">
+              <SessionLessonPage />
             </RequireRole>
           )}
         />

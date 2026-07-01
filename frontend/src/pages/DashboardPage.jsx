@@ -1,47 +1,41 @@
-import {useCallback, useEffect, useRef, useState} from 'react'
-import {Link} from 'react-router-dom'
+import {useEffect, useRef, useState} from 'react'
+import {Link, useNavigate, useSearchParams} from 'react-router-dom'
+import DashboardSidebar from '../components/layout/DashboardSidebar.jsx'
+import AssetIcon from '../components/ui/DashboardAssetIcon.jsx'
 import Button from '../components/ui/Button.jsx'
 import LoadingSpinner from '../components/ui/LoadingSpinner.jsx'
 import useAuth from '../auth/useAuth.js'
 import {getDisplayName} from '../lib/keycloak.js'
+import {
+  clearLastMemorizationSession,
+  getLastMemorizationSession,
+} from '../lib/lastMemorizationSession.js'
+import {formatAyahReference, SURAH_AYAH_COUNTS} from '../lib/quranReferences.js'
 import {
   archiveMemorizationPlan,
   getMemorizationDashboard,
   resetMemorizationPlan,
   startNextSession,
 } from '../lib/api.js'
-import bookIcon from '../assets/icons/dashboard-book.svg'
 import calendarIcon from '../assets/icons/dashboard-calendar.svg'
+import checkIcon from '../assets/icons/dashboard-check.svg'
 import clockIcon from '../assets/icons/dashboard-clock.svg'
 import fireIcon from '../assets/icons/dashboard-fire.svg'
 import progressIcon from '../assets/icons/dashboard-progress.svg'
 import targetIcon from '../assets/icons/dashboard-target.svg'
 import quranSketch from '../assets/images/dashboard-quran-sketch.png'
-import logo from '../assets/images/logo.png'
 
 const TOTAL_AYAHS = 6236
 const TOTAL_SURAHS = 114
-const SURAH_AYAH_COUNTS = [
-  7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98,
-  135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85,
-  54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11,
-  11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25,
-  22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6,
-  3, 5, 4, 5, 6,
-]
-
-const navItems = [
-  {id: 'overview', label: 'Overview', icon: progressIcon},
-  {id: 'plan', label: 'Plan', icon: targetIcon},
-  {id: 'quran', label: 'Quran', icon: bookIcon, to: '/#quran'},
-]
 
 function DashboardPage() {
   const {logout} = useAuth()
+  const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
   const [dashboard, setDashboard] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isStartingSession, setIsStartingSession] = useState(false)
-  const [activeTab, setActiveTab] = useState('overview')
   const [planAction, setPlanAction] = useState('')
   const [planNotice, setPlanNotice] = useState('')
   const [planError, setPlanError] = useState('')
@@ -49,7 +43,7 @@ function DashboardPage() {
 
   const displayName = getDisplayName()
 
-  const loadDashboard = useCallback(async () => {
+  async function loadDashboard() {
     setIsLoading(true)
     setError('')
 
@@ -61,7 +55,7 @@ function DashboardPage() {
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }
 
   useEffect(() => {
     let isMounted = true
@@ -94,9 +88,11 @@ function DashboardPage() {
     }
   }, [])
 
+  const activeTab = getDashboardTab(tabParam)
   const activePlan = dashboard?.activePlan ?? null
   const progress = dashboard?.progress ?? null
   const activeSession = dashboard?.activeSession ?? null
+  const lastSession = getDashboardLastSession(dashboard, activePlan?.planId)
   const streak = dashboard?.streak ?? null
 
   async function handleStartSession() {
@@ -113,6 +109,7 @@ function DashboardPage() {
         ...current,
         activeSession: session,
       }))
+      navigate(`/memorization/session/${session.sessionId}`)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -138,6 +135,7 @@ function DashboardPage() {
         setPlanNotice('Your plan has been paused.')
       }
 
+      clearLastMemorizationSession(activePlan.planId)
       await loadDashboard()
     } catch (requestError) {
       setPlanError(requestError.message)
@@ -146,9 +144,20 @@ function DashboardPage() {
     }
   }
 
+  function handleTabChange(tab) {
+    setSearchParams(tab === 'plan' ? {tab: 'plan'} : {})
+  }
+
   return (
     <div className="student-dashboard">
-      <DashboardSidebar activeTab={activeTab} onTabChange={setActiveTab} />
+      <DashboardSidebar
+        activeTab={activeTab}
+        hasPlan={Boolean(activePlan)}
+        isLessonOpening={isStartingSession}
+        lessonTo={activeSession?.sessionId ? `/memorization/session/${activeSession.sessionId}` : undefined}
+        onLessonOpen={activePlan && !activeSession ? handleStartSession : undefined}
+        onTabChange={handleTabChange}
+      />
       <main className="student-dashboard__main">
         <DashboardTopbar displayName={displayName} onLogout={logout} />
 
@@ -175,7 +184,7 @@ function DashboardPage() {
             {activePlan && (
               <>
                 <div className="student-dashboard__grid">
-                  <SessionPanel activeSession={activeSession} />
+                  <SessionPanel lastSession={lastSession} />
                   <ProgressPanel activePlan={activePlan} progress={progress} />
                   <PlanPanel activePlan={activePlan} progress={progress} />
                   <NextSessionPanel
@@ -204,51 +213,6 @@ function DashboardPage() {
         )}
       </main>
     </div>
-  )
-}
-
-function DashboardSidebar({activeTab, onTabChange}) {
-  return (
-    <aside className="dashboard-sidebar" aria-label="Student learning area">
-      <Link className="dashboard-sidebar__brand" to="/">
-        <img src={logo} alt="" aria-hidden="true" />
-        <span>Hifd Quran</span>
-      </Link>
-
-      <nav className="dashboard-sidebar__nav" aria-label="Learning navigation">
-        {navItems.map((item) => {
-          const className = `dashboard-sidebar__link${activeTab === item.id ? ' is-active' : ''}`
-
-          if (item.to) {
-            return (
-              <Link className={className} key={item.id} to={item.to}>
-                <AssetIcon src={item.icon} />
-                <span>{item.label}</span>
-              </Link>
-            )
-          }
-
-          return (
-            <button
-              className={className}
-              key={item.id}
-              type="button"
-              aria-pressed={activeTab === item.id}
-              onClick={() => onTabChange(item.id)}
-            >
-              <AssetIcon src={item.icon} />
-              <span>{item.label}</span>
-            </button>
-          )
-        })}
-      </nav>
-
-      <div className="dashboard-sidebar__verse">
-        <p>And recite the Quran with measured recitation.</p>
-        <strong>Al-Muzzammil 73:4</strong>
-        <img src={quranSketch} alt="" aria-hidden="true" />
-      </div>
-    </aside>
   )
 }
 
@@ -325,7 +289,9 @@ function StreakPanel({streak}) {
         {week.map((day) => (
           <div className="dashboard-week__day" key={day.label}>
             <span>{day.label}</span>
-            <span className={`dashboard-week__marker dashboard-week__marker--${day.state}`} />
+            <span className={`dashboard-week__marker dashboard-week__marker--${day.state}`}>
+              {day.state === 'done' && <img src={checkIcon} alt="" aria-hidden="true" />}
+            </span>
           </div>
         ))}
       </div>
@@ -337,16 +303,16 @@ function StreakPanel({streak}) {
   )
 }
 
-function SessionPanel({activeSession}) {
-  const summary = summarizeSession(activeSession)
+function SessionPanel({lastSession}) {
+  const summary = summarizeSession(lastSession)
 
   return (
     <section className="dashboard-panel dashboard-session" aria-labelledby="session-title">
       <PanelHeading icon={calendarIcon} title="Last Session" titleId="session-title" />
-      {activeSession ? (
+      {lastSession ? (
         <div className="dashboard-session__body">
           <div>
-            <span className="dashboard-badge">{formatStatus(activeSession.status)}</span>
+            <span className="dashboard-badge">{formatStatus(lastSession.status)}</span>
             <h3>{summary.title}</h3>
             <p>{summary.range}</p>
             <div className="dashboard-session__stats">
@@ -417,7 +383,7 @@ function PlanPanel({activePlan, progress}) {
       <div className="dashboard-plan__position">
         <div>
           <span>Where you are</span>
-          <strong>{formatReference(activePlan.currentSurahRank, activePlan.currentAyahRank)}</strong>
+          <strong>{formatAyahReference(activePlan.currentSurahRank, activePlan.currentAyahRank)}</strong>
         </div>
         <div className="dashboard-plan__bar" aria-label={`${completion}% complete`}>
           <span style={{width: `${completion}%`}} />
@@ -440,15 +406,20 @@ function NextSessionPanel({activePlan, activeSession, isStartingSession, onStart
         titleId="next-session-title"
       />
       <span className="dashboard-badge">{activeSession ? 'Ready now' : 'Ready'}</span>
-      <h3>{activeSession ? 'Continue your current lesson' : formatReference(activePlan.currentSurahRank, activePlan.currentAyahRank)}</h3>
+      <h3>{activeSession ? 'Continue your current lesson' : formatAyahReference(activePlan.currentSurahRank, activePlan.currentAyahRank)}</h3>
       <p>
         {activeSession
           ? "Pick up from the verses you already opened and finish today's practice."
           : 'Begin your next verses with listening, practice, and recitation.'}
       </p>
-      <Button disabled={Boolean(activeSession) || isStartingSession} onClick={onStartSession}>
+      <Button
+        as={activeSession ? Link : 'button'}
+        disabled={!activeSession && isStartingSession}
+        onClick={activeSession ? undefined : onStartSession}
+        to={activeSession ? `/memorization/session/${activeSession.sessionId}` : undefined}
+      >
         <AssetIcon src={targetIcon} size={17} />
-        {isStartingSession ? 'Opening...' : activeSession ? 'Lesson already open' : 'Begin lesson'}
+        {isStartingSession ? 'Opening...' : activeSession ? 'Open lesson' : 'Begin lesson'}
       </Button>
     </section>
   )
@@ -486,7 +457,7 @@ function PlanTab({
       <div className="dashboard-plan-tab__grid">
         <div>
           <span>Current place</span>
-          <strong>{formatReference(activePlan.currentSurahRank, activePlan.currentAyahRank)}</strong>
+          <strong>{formatAyahReference(activePlan.currentSurahRank, activePlan.currentAyahRank)}</strong>
         </div>
         <div>
           <span>Learned</span>
@@ -556,20 +527,6 @@ function EmptyPanelText({title, text}) {
   )
 }
 
-function AssetIcon({src, size = 21}) {
-  return (
-    <img
-      className="dashboard-asset-icon"
-      src={src}
-      alt=""
-      width={size}
-      height={size}
-      style={{'--dashboard-icon-size': `${size}px`}}
-      aria-hidden="true"
-    />
-  )
-}
-
 function CircularProgress({value}) {
   return (
     <div className="dashboard-progress-ring" style={{'--dashboard-progress': value}}>
@@ -598,6 +555,25 @@ function summarizeSession(session) {
     learnedAyahCount: learnedAyahs.length,
     completedTime: formatSessionTime(getSessionCompletedAt(session)),
   }
+}
+
+function getDashboardTab(tabParam) {
+  return tabParam === 'plan' ? 'plan' : 'overview'
+}
+
+function getDashboardLastSession(dashboard, planId) {
+  const apiSession = [
+    dashboard?.lastSession,
+    dashboard?.latestSession,
+    dashboard?.completedSession,
+    dashboard?.recentSession,
+  ].find(Boolean)
+
+  if (apiSession) {
+    return apiSession
+  }
+
+  return getLastMemorizationSession(planId)
 }
 
 function getAyahRank(ayah) {
@@ -698,14 +674,6 @@ function formatStatus(status) {
   }
 
   return 'Ready'
-}
-
-function formatReference(surahRank, ayahRank) {
-  if (!surahRank || !ayahRank) {
-    return 'Place not set yet'
-  }
-
-  return `Surah ${surahRank}, Ayah ${ayahRank}`
 }
 
 function formatDate(value) {

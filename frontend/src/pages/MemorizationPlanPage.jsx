@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
+import {useNavigate} from 'react-router-dom'
 import Footer from '../components/layout/Footer.jsx'
 import Header from '../components/layout/Header.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -14,6 +15,7 @@ import {
   listReciters,
   startNextSession,
 } from '../lib/api.js'
+import {formatAyahReference} from '../lib/quranReferences.js'
 
 const PREVIEW_AYAH_ID = 'f95f48e0-8690-38da-b62b-fa52a646cf12'
 
@@ -33,6 +35,7 @@ function formatDirection(direction) {
 
 function MemorizationPlanPage() {
   const {authenticated, hasRole} = useAuth()
+  const navigate = useNavigate()
   const canUseStudentApis = authenticated && hasRole('STUDENT')
   const [stepIndex, setStepIndex] = useState(0)
   const [reciters, setReciters] = useState([])
@@ -110,6 +113,7 @@ function MemorizationPlanPage() {
   }, [authenticated, canUseStudentApis])
 
   const activePlan = dashboard?.activePlan
+  const activeSession = dashboard?.activeSession
   const progress = dashboard?.progress
   const streak = dashboard?.streak
 
@@ -164,6 +168,11 @@ function MemorizationPlanPage() {
   }
 
   async function handleStartSession() {
+    if (activeSession?.sessionId) {
+      navigate(`/memorization/session/${activeSession.sessionId}`)
+      return
+    }
+
     if (!activePlan?.planId) {
       return
     }
@@ -178,7 +187,7 @@ function MemorizationPlanPage() {
         ...current,
         activeSession: session,
       }))
-      setNotice('Your next lesson is open. Listen, practice, then recite from memory.')
+      navigate(`/memorization/session/${session.sessionId}`)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -234,6 +243,7 @@ function MemorizationPlanPage() {
               {!isLoading && activePlan && (
                 <ActivePlanView
                   activePlan={activePlan}
+                  activeSession={activeSession}
                   progress={progress}
                   streak={streak}
                   isStartingSession={isStartingSession}
@@ -579,7 +589,7 @@ function ReciterCarousel({reciters, selectedReciterId, onSelect}) {
   )
 }
 
-function ActivePlanView({activePlan, progress, streak, isStartingSession, onStartSession}) {
+function ActivePlanView({activePlan, activeSession, progress, streak, isStartingSession, onStartSession}) {
   return (
     <div className="active-plan">
       <span className="active-plan__eyebrow">Keep going</span>
@@ -592,7 +602,7 @@ function ActivePlanView({activePlan, progress, streak, isStartingSession, onStar
         <div>
           <dt>Current verse</dt>
           <dd>
-            {activePlan.currentSurahRank}:{activePlan.currentAyahRank}
+            {formatAyahReference(activePlan.currentSurahRank, activePlan.currentAyahRank)}
           </dd>
         </div>
         <div>
@@ -608,7 +618,7 @@ function ActivePlanView({activePlan, progress, streak, isStartingSession, onStar
       <div className="active-plan__footer">
         <span>{formatDirection(activePlan.direction)}</span>
         <Button disabled={isStartingSession} onClick={onStartSession}>
-          {isStartingSession ? 'Opening...' : 'Start next lesson'}
+          {isStartingSession ? 'Opening...' : activeSession ? 'Open lesson' : 'Start next lesson'}
         </Button>
       </div>
     </div>

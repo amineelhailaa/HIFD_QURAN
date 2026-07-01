@@ -109,3 +109,20 @@ export function startNextSession(planId) {
     method: 'POST',
   })
 }
+
+export function getMemorizationSession(sessionId) {
+  return request(`/api/v1/memorization/sessions/${sessionId}`)
+}
+
+export function advanceSessionBlockPhase(sessionId, blockId, targetPhase) {
+  return request(`/api/v1/memorization/sessions/${sessionId}/blocks/${blockId}/phase`, {
+    method: 'PATCH',
+    body: JSON.stringify({targetPhase}),
+  })
+}
+
+export function completeMemorizationSession(sessionId) {
+  return request(`/api/v1/memorization/sessions/${sessionId}/complete`, {
+    method: 'POST',
+  })
+}
