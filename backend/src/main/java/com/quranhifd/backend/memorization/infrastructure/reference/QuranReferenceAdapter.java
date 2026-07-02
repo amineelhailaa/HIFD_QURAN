@@ -56,7 +56,13 @@ public class QuranReferenceAdapter implements QuranReferencePort {
                             reciterId.value(),
                             ref.surahRank(),
                             ref.ayahRankInSurah());
-                    return new AyahView(p.surahName(), p.ayahContent(), audioUrl);
+                    return new AyahView(
+                            ref.surahRank(),
+                            ref.ayahRankInSurah(),
+                            p.surahName(),
+                            p.ayahContent(),
+                            audioUrl
+                    );
                 })
                 .toList();
     }

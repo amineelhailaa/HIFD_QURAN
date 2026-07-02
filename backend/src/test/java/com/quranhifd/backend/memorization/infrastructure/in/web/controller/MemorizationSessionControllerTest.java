@@ -132,7 +132,7 @@ class MemorizationSessionControllerTest {
 
     @Test
     void getSessionReturns200() throws Exception {
-        SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, List.of());
+        SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, null, List.of());
         when(getSessionDetailsUseCase.execute(any(), eq(sessionUuid))).thenReturn(session);
 
         mockMvc.perform(get("/api/v1/memorization/sessions/" + sessionUuid))

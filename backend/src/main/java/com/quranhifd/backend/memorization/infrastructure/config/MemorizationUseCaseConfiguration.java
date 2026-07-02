@@ -156,14 +156,25 @@ public class MemorizationUseCaseConfiguration {
     }
 
     @Bean
+    public GetLastCompletedSessionUseCase getLastCompletedSessionUseCase(
+            MemorizationAccessPolicy accessPolicy,
+            SessionRepository sessionRepository,
+            SessionResultAssembler sessionResultAssembler) {
+        return new GetLastCompletedSessionUseCaseImpl(accessPolicy, sessionRepository, sessionResultAssembler);
+    }
+
+    @Bean
     public GetMemorizationDashboardUseCase getMemorizationDashboardUseCase(
             GetActivePlanUseCase getActivePlanUseCase,
             GetPlanProgressUseCase getPlanProgressUseCase,
             GetActiveSessionUseCase getActiveSessionUseCase,
-            GetStudentStreakUseCase getStudentStreakUseCase) {
+            GetLastCompletedSessionUseCase getLastCompletedSessionUseCase,
+            GetStudentStreakUseCase getStudentStreakUseCase,
+            GetStreakHistoryUseCase getStreakHistoryUseCase) {
         return new GetMemorizationDashboardUseCaseImpl(
                 getActivePlanUseCase, getPlanProgressUseCase,
-                getActiveSessionUseCase, getStudentStreakUseCase);
+                getActiveSessionUseCase, getLastCompletedSessionUseCase,
+                getStudentStreakUseCase, getStreakHistoryUseCase);
     }
 
     @Bean

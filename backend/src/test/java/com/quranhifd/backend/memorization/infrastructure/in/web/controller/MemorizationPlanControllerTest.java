@@ -199,7 +199,7 @@ class MemorizationPlanControllerTest {
     @Test
     void nextSessionReturns200() throws Exception {
         UUID sessionUuid = UUID.randomUUID();
-        SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, List.of());
+        SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, null, List.of());
         when(getNextSessionUseCase.execute(any(), eq(planUuid))).thenReturn(session);
 
         mockMvc.perform(post("/api/v1/memorization/plans/" + planUuid + "/sessions/next"))
@@ -258,7 +258,7 @@ class MemorizationPlanControllerTest {
     @Test
     void getActiveSessionReturns200WhenPresent() throws Exception {
         UUID sessionUuid = UUID.randomUUID();
-        SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, List.of());
+        SessionResult session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, null, List.of());
         when(getActiveSessionUseCase.execute(any(), eq(planUuid)))
                 .thenReturn(Optional.of(session));
 

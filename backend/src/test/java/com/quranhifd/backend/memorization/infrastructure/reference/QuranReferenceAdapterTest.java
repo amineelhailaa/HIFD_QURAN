@@ -44,6 +44,8 @@ class QuranReferenceAdapterTest {
         List<AyahView> result = adapter.getAyahsByRefs(reciterId, List.of(ref));
 
         assertEquals(1, result.size());
+        assertEquals(1, result.get(0).surahRank());
+        assertEquals(1, result.get(0).ayahRankInSurah());
         assertEquals("Al-Fatiha", result.get(0).surahName());
         assertEquals("Bismillah", result.get(0).ayahContent());
         assertEquals(Optional.of(audio), result.get(0).audioUrl());

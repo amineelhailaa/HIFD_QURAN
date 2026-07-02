@@ -45,6 +45,13 @@ public class SessionRepositoryAdapter implements SessionRepository {
     }
 
     @Override
+    public Optional<Session> findLatestCompletedByPlanId(PlanId planId) {
+        return jpaRepository.findTopByPlanIdAndStatusAndCompletedAtIsNotNullOrderByCompletedAtDescCreatedAtDesc(
+                planId.id(), SessionStatus.FINISHED.name()
+        ).map(mapper::toDomain);
+    }
+
+    @Override
     public List<Session> findAllByPlanId(PlanId planId) {
         List<SessionEntity> entities = jpaRepository.findAllByPlanId(planId.id());
         return entities.stream().map(mapper::toDomain).toList();

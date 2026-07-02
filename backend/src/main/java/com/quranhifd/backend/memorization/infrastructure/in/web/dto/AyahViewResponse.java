@@ -8,6 +8,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "Detailed view of an Ayah including content and audio stream URL")
 public record AyahViewResponse(
+        @Schema(description = "Rank of the Surah in the Mushaf", example = "1")
+        int surahRank,
+
+        @Schema(description = "Rank of this Ayah within its Surah", example = "1")
+        int ayahRankInSurah,
+
         @Schema(description = "Transliterated name of the Surah this Ayah belongs to", example = "Al-Fatihah")
         String surahName,
 
@@ -19,6 +25,8 @@ public record AyahViewResponse(
 ) {
     public static AyahViewResponse from(AyahView view) {
         return new AyahViewResponse(
+                view.surahRank(),
+                view.ayahRankInSurah(),
                 view.surahName(),
                 view.ayahContent(),
                 view.audioUrl().map(URI::toString).orElse(null)

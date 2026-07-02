@@ -9,5 +9,6 @@ import java.util.UUID;
 
 public interface SessionJpaRepository extends JpaRepository<SessionEntity, UUID> {
     Optional<SessionEntity> findTopByPlanIdAndStatusOrderByCreatedAtDesc(UUID planId, String status);
+    Optional<SessionEntity> findTopByPlanIdAndStatusAndCompletedAtIsNotNullOrderByCompletedAtDescCreatedAtDesc(UUID planId, String status);
     List<SessionEntity> findAllByPlanId(UUID planId);
 }
