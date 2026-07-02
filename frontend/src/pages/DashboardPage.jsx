@@ -6,10 +6,6 @@ import Button from '../components/ui/Button.jsx'
 import LoadingSpinner from '../components/ui/LoadingSpinner.jsx'
 import useAuth from '../auth/useAuth.js'
 import {getDisplayName} from '../lib/keycloak.js'
-import {
-  clearLastMemorizationSession,
-  getLastMemorizationSession,
-} from '../lib/lastMemorizationSession.js'
 import {formatAyahReference, SURAH_AYAH_COUNTS} from '../lib/quranReferences.js'
 import {
   archiveMemorizationPlan,
@@ -92,7 +88,7 @@ function DashboardPage() {
   const activePlan = dashboard?.activePlan ?? null
   const progress = dashboard?.progress ?? null
   const activeSession = dashboard?.activeSession ?? null
-  const lastSession = getDashboardLastSession(dashboard, activePlan?.planId)
+  const lastSession = dashboard?.lastSession ?? null
   const streak = dashboard?.streak ?? null
 
   async function handleStartSession() {
@@ -135,7 +131,6 @@ function DashboardPage() {
         setPlanNotice('Your plan has been paused.')
       }
 
-      clearLastMemorizationSession(activePlan.planId)
       await loadDashboard()
     } catch (requestError) {
       setPlanError(requestError.message)
@@ -561,21 +556,6 @@ function getDashboardTab(tabParam) {
   return tabParam === 'plan' ? 'plan' : 'overview'
 }
 
-function getDashboardLastSession(dashboard, planId) {
-  const apiSession = [
-    dashboard?.lastSession,
-    dashboard?.latestSession,
-    dashboard?.completedSession,
-    dashboard?.recentSession,
-  ].find(Boolean)
-
-  if (apiSession) {
-    return apiSession
-  }
-
-  return getLastMemorizationSession(planId)
-}
-
 function getAyahRank(ayah) {
   return ayah?.rankInSurah ?? ayah?.ayahRankInSurah ?? ayah?.ayahRank ?? ayah?.rank ?? null
 }
@@ -587,13 +567,16 @@ function getSessionCompletedAt(session) {
 function buildWeek(streak) {
   const today = new Date()
   const lastActiveDate = streak?.lastActiveDate ? new Date(`${streak.lastActiveDate}T00:00:00`) : null
+  const activityDates = new Set(streak?.recentActivityDates ?? [])
 
   return Array.from({length: 7}, (_, index) => {
     const date = new Date(today)
     date.setDate(today.getDate() - (6 - index))
+    const dateKey = toDateKey(date)
     const isToday = date.toDateString() === today.toDateString()
     const isLastActive = lastActiveDate && date.toDateString() === lastActiveDate.toDateString()
-    const state = isToday && streak?.completedToday
+    const hasActivity = activityDates.size > 0 ? activityDates.has(dateKey) : isLastActive
+    const state = hasActivity || (isToday && streak?.completedToday)
       ? 'done'
       : isToday
         ? 'today'
@@ -606,6 +589,14 @@ function buildWeek(streak) {
       state,
     }
   })
+}
+
+function toDateKey(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
 }
 
 function getInitials(name) {

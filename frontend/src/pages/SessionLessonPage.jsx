@@ -4,7 +4,6 @@ import DashboardSidebar from '../components/layout/DashboardSidebar.jsx'
 import AssetIcon from '../components/ui/DashboardAssetIcon.jsx'
 import Button from '../components/ui/Button.jsx'
 import LoadingSpinner from '../components/ui/LoadingSpinner.jsx'
-import {saveLastMemorizationSession} from '../lib/lastMemorizationSession.js'
 import {
   advanceSessionBlockPhase,
   completeMemorizationSession,
@@ -236,7 +235,6 @@ function SessionLessonPage() {
 
   async function completeLesson(completedSession = session) {
     await completeMemorizationSession(completedSession.sessionId)
-    saveLastMemorizationSession(completedSession)
     navigate('/dashboard', {replace: true})
   }
 
