@@ -15,6 +15,7 @@ export function initKeycloak() {
       pkceMethod: 'S256',
       flow: 'standard',
       checkLoginIframe: false,
+      silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
     })
   }
 
@@ -42,10 +43,8 @@ export function login() {
 }
 
 export function register() {
-  const redirectUri = new URL('/signup/complete', window.location.origin)
-
   return keycloak.register({
-    redirectUri: redirectUri.toString(),
+    redirectUri: window.location.origin,
   })
 }
 

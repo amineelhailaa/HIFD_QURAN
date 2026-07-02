@@ -64,13 +64,29 @@ export function AuthProvider({children}) {
 
     async function initializeAuth() {
       try {
-        await initKeycloak()
+        await Promise.all([
+          initKeycloak(),
+          document.fonts?.ready,
+        ])
       } catch {
         keycloak.clearToken()
       }
 
       if (!isMounted) {
         return
+      }
+
+      if (keycloak.authenticated) {
+        const roles = getRealmRoles()
+        const hasSelfServiceRole = roles.includes('STUDENT') || roles.includes('TEACHER')
+        if (!hasSelfServiceRole) {
+          try {
+            await completeSignupRoleRequest()
+            await refreshToken()
+          } catch (e) {
+            console.error('Failed to complete signup role:', e)
+          }
+        }
       }
 
       refreshAuthState()
