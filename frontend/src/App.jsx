@@ -3,7 +3,6 @@ import Home from './pages/Home.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import SessionLessonPage from './pages/SessionLessonPage.jsx'
 import MemorizationPlanPage from './pages/MemorizationPlanPage.jsx'
-import SignupCompletePage from './pages/SignupCompletePage.jsx'
 import RamadanCursor from './components/ui/RamadanCursor.jsx'
 import ScrollAtmosphere from './components/ui/ScrollAtmosphere.jsx'
 import RequireRole from './routes/RequireRole.jsx'
@@ -14,7 +13,6 @@ function App() {
       <ScrollAtmosphere />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/signup/complete" element={<SignupCompletePage />} />
         <Route
           path="/dashboard"
           element={(
