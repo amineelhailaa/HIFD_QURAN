@@ -25,6 +25,7 @@ import quranSketch from '../assets/images/dashboard-quran-sketch.png'
 
 const TOTAL_AYAHS = 6236
 const TOTAL_SURAHS = 114
+const arabicNumberFormatter = new Intl.NumberFormat('ar-EG')
 
 function DashboardPage() {
   const {logout} = useAuth()
@@ -722,14 +723,34 @@ function summarizeSession(session) {
   const completedBlocks = blocks.filter((block) => block.phase === 'COMPLETED')
   const learnedAyahs = completedBlocks.flatMap((block) => block.ayahViews ?? [])
   const lastAyah = learnedAyahs[learnedAyahs.length - 1]
-  const lastAyahRank = getAyahRank(lastAyah)
 
   return {
     title: lastAyah?.surahName ?? '_',
-    range: lastAyahRank ? `Ayah ${lastAyahRank}` : 'Ayah _',
+    range: formatArabicAyahRange(learnedAyahs),
     learnedAyahCount: learnedAyahs.length,
     completedTime: formatSessionTime(getSessionCompletedAt(session)),
   }
+}
+
+function formatArabicAyahRange(ayahs) {
+  const firstAyah = ayahs[0]
+  const lastAyah = ayahs[ayahs.length - 1]
+  const firstRank = getAyahRank(firstAyah)
+  const lastRank = getAyahRank(lastAyah)
+
+  if (!firstRank || !lastRank) {
+    return 'الآية _'
+  }
+
+  if (firstRank === lastRank) {
+    return `الآية ${formatArabicNumber(lastRank)}`
+  }
+
+  if (firstAyah?.surahRank && lastAyah?.surahRank && firstAyah.surahRank !== lastAyah.surahRank) {
+    return `من الآية ${formatArabicNumber(firstRank)} إلى الآية ${formatArabicNumber(lastRank)}`
+  }
+
+  return `الآيات ${formatArabicNumber(firstRank)}-${formatArabicNumber(lastRank)}`
 }
 
 function getDashboardTab(tabParam) {
@@ -825,6 +846,10 @@ function countCompletedSurahs(totalMemorized, direction) {
 
 function formatNumber(value) {
   return new Intl.NumberFormat().format(value)
+}
+
+function formatArabicNumber(value) {
+  return arabicNumberFormatter.format(value)
 }
 
 function formatDirection(direction) {

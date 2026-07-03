@@ -12,6 +12,7 @@ import {
 import bookIcon from '../assets/icons/dashboard-book.svg'
 import progressIcon from '../assets/icons/dashboard-progress.svg'
 import targetIcon from '../assets/icons/dashboard-target.svg'
+import verseMarkIcon from '../assets/icons/verse-mark.svg'
 
 const STEP_ORDER = ['listen', 'recall30', 'recall70']
 
@@ -371,10 +372,11 @@ function SessionLessonPage() {
   return renderLessonPage(
     <>
       <header className="session-header">
-        <Link className="session-header__back" to="/dashboard">Dashboard</Link>
         <div>
-          <span className="dashboard-panel__label">Current lesson</span>
-          <h1>{getBlockTitle(currentBlock)}</h1>
+          <div className="session-header__title-row">
+            <span className="dashboard-panel__label">Current lesson</span>
+            <h1>{getBlockTitle(currentBlock)}</h1>
+          </div>
           <p>Complete each part with listening, practice, and review.</p>
         </div>
       </header>
@@ -469,18 +471,28 @@ function SessionLessonPage() {
 function AyahListenList({ayahs, onPlay}) {
   return (
     <div className="session-ayah-list">
-      {ayahs.map((ayah, index) => (
-        <button
-          className="session-ayah-card"
-          key={`${ayah.surahName}-${index}`}
-          type="button"
-          onClick={() => onPlay(index)}
-        >
-          <span>{ayah.surahName}</span>
-          <p dir="rtl" lang="ar">{ayah.ayahContent}</p>
-          <small>{ayah.audioUrl ? 'Play ayah' : 'Audio unavailable'}</small>
-        </button>
-      ))}
+      {ayahs.map((ayah, index) => {
+        const ayahRank = getAyahRank(ayah) ?? index + 1
+        const audioLabel = ayah.audioUrl
+          ? `Play ayah ${ayahRank} from ${ayah.surahName}`
+          : `Audio unavailable for ayah ${ayahRank} from ${ayah.surahName}`
+
+        return (
+          <button
+            aria-label={audioLabel}
+            className="session-ayah-card"
+            key={`${ayah.surahName}-${index}`}
+            type="button"
+            onClick={() => onPlay(index)}
+          >
+            <p dir="rtl" lang="ar">
+              {ayah.ayahContent}
+              <VerseMark value={ayahRank} />
+            </p>
+            {!ayah.audioUrl && <small>Audio unavailable</small>}
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -490,7 +502,6 @@ function RecallBoard({allWordsRevealed, groups, onWordClick, revealedWords, wron
     <div className="session-recall-board">
       {groups.map((group, ayahIndex) => (
         <div className="session-recall-ayah" key={`${group.ayah.surahName}-${ayahIndex}`}>
-          <span>{group.ayah.surahName}</span>
           <p dir="rtl" lang="ar">
             {group.words.map((word) => {
               const isRevealed = Boolean(revealedWords[word.key])
@@ -508,6 +519,7 @@ function RecallBoard({allWordsRevealed, groups, onWordClick, revealedWords, wron
                 </button>
               )
             })}
+            <VerseMark value={getAyahRank(group.ayah)} />
           </p>
         </div>
       ))}
@@ -660,6 +672,33 @@ function getBlockTitle(block) {
   }
 
   return first === last || !last ? first : `${first} to ${last}`
+}
+
+function VerseMark({value}) {
+  const number = Number(value)
+
+  if (!Number.isFinite(number)) {
+    return null
+  }
+
+  return (
+    <span
+      aria-label={`Ayah ${number}`}
+      className="session-verse-mark"
+      role="img"
+      style={{backgroundImage: `url(${verseMarkIcon})`}}
+    >
+      <span>{formatArabicNumber(number)}</span>
+    </span>
+  )
+}
+
+function getAyahRank(ayah) {
+  return ayah?.rankInSurah ?? ayah?.ayahRankInSurah ?? ayah?.ayahRank ?? ayah?.rank ?? null
+}
+
+function formatArabicNumber(value) {
+  return String(value)
 }
 
 function getBlockTabState(block, index, currentBlockIndex) {

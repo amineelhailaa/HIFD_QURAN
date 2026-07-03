@@ -2722,16 +2722,19 @@
 }
 
 .session-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-5);
   width: min(100%, 1240px);
   margin: 0 auto var(--space-5);
 }
 
+.session-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .session-header h1 {
-  margin-top: var(--space-2);
   color: var(--color-heading);
   font-family: var(--font-serif);
   font-size: 38px;
@@ -2914,13 +2917,13 @@
 .session-ayah-list,
 .session-recall-board {
   display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-5);
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 .session-ayah-card,
 .session-recall-ayah {
-  padding: var(--space-5);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid color-mix(in srgb, var(--color-ring) 28%, transparent);
   border-radius: var(--radius-card);
   background: color-mix(in srgb, var(--color-card-warm) 28%, transparent);
@@ -2928,7 +2931,7 @@
 
 .session-ayah-card {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
   text-align: left;
   transition:
@@ -2944,7 +2947,7 @@
   transform: translateY(-1px);
 }
 
-.session-ayah-card span,
+.session-ayah-card > span,
 .session-recall-ayah > span {
   color: var(--color-card-accent);
   font-size: var(--text-xs);
@@ -2957,7 +2960,7 @@
   font-family: var(--font-arabic);
   font-size: 31px;
   font-weight: 400;
-  line-height: 2.15;
+  line-height: 1.95;
   text-align: right;
 }
 
@@ -2965,6 +2968,34 @@
   color: var(--color-muted);
   font-size: var(--text-xs);
   font-weight: 600;
+}
+
+.session-verse-mark {
+  display: inline-grid;
+  width: 57px;
+  height: 57px;
+  margin-inline-end: 0.22em;
+  place-items: center;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  direction: ltr;
+  transform: translateY(5px);
+  vertical-align: middle;
+}
+
+.session-verse-mark > span {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-card-warm);
+  color: #3a2f22;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .session-word {
