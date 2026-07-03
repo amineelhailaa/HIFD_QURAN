@@ -44,7 +44,6 @@ function MemorizationPlanPage() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isStartingSession, setIsStartingSession] = useState(false)
   const [needsAuth, setNeedsAuth] = useState(false)
-  const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [plan, setPlan] = useState({
     reciterId: '',
@@ -114,8 +113,6 @@ function MemorizationPlanPage() {
 
   const activePlan = dashboard?.activePlan
   const activeSession = dashboard?.activeSession
-  const progress = dashboard?.progress
-  const streak = dashboard?.streak
 
   const selectedReciter = useMemo(
     () => reciters.find((reciter) => reciter.id === plan.reciterId) ?? reciters[0],
@@ -143,17 +140,18 @@ function MemorizationPlanPage() {
   async function handleCreatePlan() {
     setIsSubmitting(true)
     setError('')
-    setNotice('')
 
     try {
       const createdPlan = await createMemorizationPlan(plan)
-      setNotice('Your learning setup is ready.')
       setDashboard((current) => ({
         ...current,
         activePlan: {
           planId: createdPlan.planId,
           status: 'IN_PROGRESS',
           direction: plan.direction,
+          reciterId: plan.reciterId,
+          ayahsPerBlock: plan.ayahsPerBlock,
+          blocksPerSession: plan.blocksPerSession,
           currentSurahRank: plan.direction === 'BACK_TO_FRONT' ? 114 : 1,
           currentAyahRank: plan.direction === 'BACK_TO_FRONT' ? 6 : 1,
           createdAt: new Date().toISOString(),
@@ -179,7 +177,6 @@ function MemorizationPlanPage() {
 
     setIsStartingSession(true)
     setError('')
-    setNotice('')
 
     try {
       const session = await startNextSession(activePlan.planId)
@@ -244,8 +241,6 @@ function MemorizationPlanPage() {
                 <ActivePlanView
                   activePlan={activePlan}
                   activeSession={activeSession}
-                  progress={progress}
-                  streak={streak}
                   isStartingSession={isStartingSession}
                   onStartSession={handleStartSession}
                 />
@@ -267,9 +262,9 @@ function MemorizationPlanPage() {
                 />
               )}
 
-              {(error || notice) && (
+              {error && (
                 <p className={`plan-message${error ? ' plan-message--error' : ''}`}>
-                  {error || notice}
+                  {error}
                 </p>
               )}
             </div>
@@ -589,34 +584,42 @@ function ReciterCarousel({reciters, selectedReciterId, onSelect}) {
   )
 }
 
-function ActivePlanView({activePlan, activeSession, progress, streak, isStartingSession, onStartSession}) {
+function ActivePlanView({activePlan, activeSession, isStartingSession, onStartSession}) {
+  const dailyVerses = (activePlan.ayahsPerBlock ?? 5) * (activePlan.blocksPerSession ?? 3)
+  const sessionLabel = activeSession ? 'Lesson already created' : 'Ready to start'
+
   return (
-    <div className="active-plan">
-      <span className="active-plan__eyebrow">Keep going</span>
-      <h2>Your learning journey is already underway.</h2>
-      <p>
-        Continue from your latest saved place and keep your rhythm steady.
-      </p>
+    <div className="active-plan" aria-live="polite">
+      <div className="active-plan__header">
+        <span className="active-plan__eyebrow" role="status">Your learning setup is ready.</span>
+        <h2>Plan details</h2>
+        <p>
+          Review your memorization path and start your first lesson when you are ready.
+        </p>
+      </div>
 
       <dl className="active-plan__metrics">
         <div>
-          <dt>Current verse</dt>
+          <dt>Starting point</dt>
           <dd>
             {formatAyahReference(activePlan.currentSurahRank, activePlan.currentAyahRank)}
           </dd>
         </div>
         <div>
-          <dt>Progress</dt>
-          <dd>{progress?.completionPct ? `${Number(progress.completionPct).toFixed(1)}%` : 'In progress'}</dd>
+          <dt>Path</dt>
+          <dd>{formatDirection(activePlan.direction)}</dd>
         </div>
         <div>
-          <dt>Streak</dt>
-          <dd>{streak?.currentStreak ?? 0} days</dd>
+          <dt>Daily practice</dt>
+          <dd>{dailyVerses} verses</dd>
         </div>
       </dl>
 
-      <div className="active-plan__footer">
-        <span>{formatDirection(activePlan.direction)}</span>
+      <div className="active-plan__action">
+        <div>
+          <span>Next step</span>
+          <strong>{sessionLabel}</strong>
+        </div>
         <Button disabled={isStartingSession} onClick={onStartSession}>
           {isStartingSession ? 'Opening...' : activeSession ? 'Open lesson' : 'Start next lesson'}
         </Button>

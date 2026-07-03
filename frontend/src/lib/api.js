@@ -88,6 +88,13 @@ export function createMemorizationPlan(plan) {
   })
 }
 
+export function updateMemorizationPlanSettings(planId, settings) {
+  return request(`/api/v1/memorization/plans/${planId}/settings`, {
+    method: 'PATCH',
+    body: JSON.stringify(settings),
+  })
+}
+
 export function listMemorizationPlans() {
   return request('/api/v1/memorization/plans')
 }

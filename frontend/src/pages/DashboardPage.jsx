@@ -10,8 +10,10 @@ import {formatAyahReference, SURAH_AYAH_COUNTS} from '../lib/quranReferences.js'
 import {
   archiveMemorizationPlan,
   getMemorizationDashboard,
+  listReciters,
   resetMemorizationPlan,
   startNextSession,
+  updateMemorizationPlanSettings,
 } from '../lib/api.js'
 import calendarIcon from '../assets/icons/dashboard-calendar.svg'
 import checkIcon from '../assets/icons/dashboard-check.svg'
@@ -30,11 +32,13 @@ function DashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const tabParam = searchParams.get('tab')
   const [dashboard, setDashboard] = useState(null)
+  const [reciters, setReciters] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [isStartingSession, setIsStartingSession] = useState(false)
   const [planAction, setPlanAction] = useState('')
   const [planNotice, setPlanNotice] = useState('')
   const [planError, setPlanError] = useState('')
+  const [planMutationVersion, setPlanMutationVersion] = useState(0)
   const [error, setError] = useState('')
 
   const displayName = getDisplayName()
@@ -59,12 +63,14 @@ function DashboardPage() {
     async function loadInitialDashboard() {
       try {
         const payload = await getMemorizationDashboard()
+        const recitersPayload = await listReciters().catch(() => [])
 
         if (!isMounted) {
           return
         }
 
         setDashboard(payload)
+        setReciters(recitersPayload)
         setError('')
       } catch (requestError) {
         if (isMounted) {
@@ -132,8 +138,37 @@ function DashboardPage() {
       }
 
       await loadDashboard()
+      setPlanMutationVersion((current) => current + 1)
     } catch (requestError) {
       setPlanError(requestError.message)
+    } finally {
+      setPlanAction('')
+    }
+  }
+
+  async function handlePlanSettingsSave(settings) {
+    if (!activePlan?.planId) {
+      return
+    }
+
+    setPlanAction('settings')
+    setPlanNotice('')
+    setPlanError('')
+
+    try {
+      const updatedPlan = await updateMemorizationPlanSettings(activePlan.planId, settings)
+      setDashboard((current) => ({
+        ...current,
+        activePlan: {
+          ...current.activePlan,
+          ...updatedPlan,
+        },
+      }))
+      setPlanNotice('Your plan settings have been updated.')
+      return true
+    } catch (requestError) {
+      setPlanError(requestError.message)
+      return false
     } finally {
       setPlanAction('')
     }
@@ -196,12 +231,15 @@ function DashboardPage() {
 
         {!isLoading && !error && activeTab === 'plan' && (
           <PlanTab
+            key={`${activePlan?.planId ?? 'no-plan'}-${planMutationVersion}`}
             activePlan={activePlan}
             progress={progress}
+            reciters={reciters}
             isUpdating={Boolean(planAction)}
             currentAction={planAction}
             notice={planNotice}
             error={planError}
+            onSaveSettings={handlePlanSettingsSave}
             onResetPlan={() => handlePlanAction('reset')}
             onArchivePlan={() => handlePlanAction('archive')}
           />
@@ -423,22 +461,71 @@ function NextSessionPanel({activePlan, activeSession, isStartingSession, onStart
 function PlanTab({
   activePlan,
   progress,
+  reciters,
   isUpdating,
   currentAction,
   notice,
   error,
+  onSaveSettings,
   onResetPlan,
   onArchivePlan,
 }) {
+  const [isEditing, setIsEditing] = useState(false)
+  const [draft, setDraft] = useState(() => createPlanSettingsDraft(activePlan))
+
   if (!activePlan) {
     return <NoPlanPanel />
   }
 
   const completion = normalizePercent(progress?.completionPct)
+  const savedSettings = createPlanSettingsDraft(activePlan)
+  const dailyVerses = savedSettings.ayahsPerBlock * savedSettings.blocksPerSession
+  const draftDailyVerses = draft.ayahsPerBlock * draft.blocksPerSession
+  const selectedReciter = reciters.find((reciter) => reciter.id === savedSettings.reciterId)
+  const canSave = Boolean(draft.reciterId)
+    && (draft.reciterId !== savedSettings.reciterId
+      || draft.ayahsPerBlock !== savedSettings.ayahsPerBlock
+      || draft.blocksPerSession !== savedSettings.blocksPerSession)
+    && !isUpdating
+
+  async function handleSave() {
+    const wasSaved = await onSaveSettings(draft)
+    if (wasSaved) {
+      setIsEditing(false)
+    }
+  }
+
+  function updateDraft(field, value) {
+    setDraft((current) => ({
+      ...current,
+      [field]: value,
+    }))
+  }
+
+  function handleCancel() {
+    setDraft(savedSettings)
+    setIsEditing(false)
+  }
 
   return (
     <section className="dashboard-panel dashboard-plan-tab" aria-labelledby="plan-tab-title">
-      <PanelHeading icon={targetIcon} title="Plan" titleId="plan-tab-title" />
+      <PanelHeading
+        icon={targetIcon}
+        title="Plan"
+        titleId="plan-tab-title"
+        action={!isEditing && (
+          <button
+            className="dashboard-text-action"
+            type="button"
+            onClick={() => {
+              setDraft(createPlanSettingsDraft(activePlan))
+              setIsEditing(true)
+            }}
+          >
+            Edit plan
+          </button>
+        )}
+      />
 
       <div className="dashboard-plan-tab__summary">
         <div>
@@ -462,14 +549,99 @@ function PlanTab({
           <span>Verses learned</span>
           <strong>{formatNumber(progress?.totalMemorized ?? 0)}</strong>
         </div>
+        <div>
+          <span>Daily practice</span>
+          <strong>{dailyVerses} verses</strong>
+        </div>
       </div>
 
       <div className="dashboard-plan-tab__meter" aria-label={`${completion}% complete`}>
         <span style={{width: `${completion}%`}} />
       </div>
 
+      <div className="dashboard-plan-tab__settings">
+        <div className="dashboard-plan-tab__settings-heading">
+          <div>
+            <span className="dashboard-panel__label">Editable settings</span>
+            <h3>{isEditing ? 'Adjust your daily setup' : 'Daily setup'}</h3>
+            <p>Path and progress stay locked. These settings shape your recitation voice and future lesson size.</p>
+          </div>
+          {!isEditing && <strong>{selectedReciter?.displayName || selectedReciter?.name || 'Selected reciter'}</strong>}
+        </div>
+
+        {isEditing ? (
+          <div className="dashboard-plan-tab__edit-grid">
+            <label>
+              <span>Reciter</span>
+              <select
+                disabled={!reciters.length || isUpdating}
+                onChange={(event) => updateDraft('reciterId', event.target.value)}
+                value={draft.reciterId}
+              >
+                {!draft.reciterId && <option value="">Choose reciter</option>}
+                {reciters.map((reciter) => (
+                  <option key={reciter.id || reciter.name} value={reciter.id}>
+                    {reciter.displayName || reciter.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span>Verses per round</span>
+              <input
+                disabled={isUpdating}
+                max="20"
+                min="1"
+                onChange={(event) => updateDraft('ayahsPerBlock', Number(event.target.value))}
+                type="range"
+                value={draft.ayahsPerBlock}
+              />
+              <strong>{draft.ayahsPerBlock}</strong>
+            </label>
+            <label>
+              <span>Rounds each day</span>
+              <input
+                disabled={isUpdating}
+                max="10"
+                min="1"
+                onChange={(event) => updateDraft('blocksPerSession', Number(event.target.value))}
+                type="range"
+                value={draft.blocksPerSession}
+              />
+              <strong>{draft.blocksPerSession}</strong>
+            </label>
+            <div className="dashboard-plan-tab__daily-total">
+              <span>Daily practice</span>
+              <strong>{draftDailyVerses} verses per day</strong>
+            </div>
+          </div>
+        ) : (
+          <dl className="dashboard-plan-tab__settings-list">
+            <div>
+              <dt>Reciter</dt>
+              <dd>{selectedReciter?.displayName || selectedReciter?.name || 'Selected reciter'}</dd>
+            </div>
+            <div>
+              <dt>Verses per round</dt>
+              <dd>{savedSettings.ayahsPerBlock}</dd>
+            </div>
+            <div>
+              <dt>Rounds each day</dt>
+              <dd>{savedSettings.blocksPerSession}</dd>
+            </div>
+          </dl>
+        )}
+      </div>
+
       <div className="dashboard-plan-tab__actions" aria-label="Plan options">
-        <Button as={Link} to="/start-memorizing" variant="outline">Adjust plan</Button>
+        {isEditing && (
+          <>
+            <Button disabled={!canSave} onClick={handleSave}>
+              {currentAction === 'settings' ? 'Saving...' : 'Save changes'}
+            </Button>
+            <Button disabled={isUpdating} onClick={handleCancel} variant="outline">Cancel</Button>
+          </>
+        )}
         <Button disabled={isUpdating} onClick={onResetPlan} variant="outline">
           {currentAction === 'reset' ? 'Resetting...' : 'Reset plan'}
         </Button>
@@ -485,6 +657,14 @@ function PlanTab({
       )}
     </section>
   )
+}
+
+function createPlanSettingsDraft(activePlan) {
+  return {
+    reciterId: activePlan?.reciterId ?? '',
+    ayahsPerBlock: activePlan?.ayahsPerBlock ?? 5,
+    blocksPerSession: activePlan?.blocksPerSession ?? 3,
+  }
 }
 
 function NoPlanPanel() {
