@@ -101,6 +101,16 @@ public class MemorizationUseCaseConfiguration {
     }
 
     @Bean
+    public UpdatePlanSettingsUseCase updatePlanSettingsUseCase(
+            MemorizationAccessPolicy accessPolicy,
+            PlanRepository planRepository,
+            QuranReferencePort quranReferencePort) {
+        UpdatePlanSettingsUseCase delegate = new UpdatePlanSettingsUseCaseImpl(
+                accessPolicy, planRepository, quranReferencePort);
+        return new TransactionalUpdatePlanSettingsUseCase(delegate);
+    }
+
+    @Bean
     public SaveSurahUseCase saveSurahUseCase(
             MemorizationAccessPolicy accessPolicy,
             PlanRepository planRepository,

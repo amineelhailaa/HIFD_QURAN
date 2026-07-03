@@ -52,7 +52,7 @@ class MemorizationDashboardControllerTest {
         UUID sessionUuid = UUID.randomUUID();
         UUID lastSessionUuid = UUID.randomUUID();
         LocalDateTime completedAt = LocalDateTime.of(2026, 6, 30, 18, 30);
-        var plan = new PlanSummaryResult(planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, 2, 15, LocalDateTime.now());
+        var plan = new PlanSummaryResult(planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, UUID.randomUUID(), 5, 3, 2, 15, LocalDateTime.now());
         var progress = new PlanProgressResult(planUuid, PlanStatus.IN_PROGRESS, 120, 15, 3, 20, 6101, 1.93);
         var session = new SessionResult(sessionUuid, planUuid, SessionStatus.IN_PROGRESS, null, List.of());
         var lastSession = new SessionResult(lastSessionUuid, planUuid, SessionStatus.FINISHED, completedAt, List.of());

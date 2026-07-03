@@ -45,7 +45,7 @@ class GetMemorizationDashboardUseCaseImplTest {
     void aggregatesAllPartsWhenActivePlanExists() {
         UUID studentId = UUID.randomUUID();
         UUID planUuid = UUID.randomUUID();
-        var plan = new PlanSummaryResult(planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, 2, 15, LocalDateTime.now());
+        var plan = new PlanSummaryResult(planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, UUID.randomUUID(), 5, 3, 2, 15, LocalDateTime.now());
         var progress = new PlanProgressResult(planUuid, PlanStatus.IN_PROGRESS, 1, 0, 2, 15, 10, 1.0);
         var session = new SessionResult(UUID.randomUUID(), planUuid, SessionStatus.IN_PROGRESS, null, List.of());
         var lastSession = new SessionResult(UUID.randomUUID(), planUuid, SessionStatus.FINISHED, LocalDateTime.now(), List.of());
@@ -72,7 +72,7 @@ class GetMemorizationDashboardUseCaseImplTest {
     void leavesLastSessionEmptyWhenNoCompletedSessionExists() {
         UUID studentId = UUID.randomUUID();
         UUID planUuid = UUID.randomUUID();
-        var plan = new PlanSummaryResult(planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, 2, 15, LocalDateTime.now());
+        var plan = new PlanSummaryResult(planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, UUID.randomUUID(), 5, 3, 2, 15, LocalDateTime.now());
         var progress = new PlanProgressResult(planUuid, PlanStatus.IN_PROGRESS, 1, 0, 2, 15, 10, 1.0);
         var streak = new StreakResult(3, 7, LocalDate.now(), true);
 

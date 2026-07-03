@@ -10,6 +10,7 @@ public record PlanDetailsResult(
         UUID planId,
         PlanStatus status,
         Direction direction,
+        UUID reciterId,
         int ayahsPerBlock,
         int blocksPerSession,
         Integer currentSurahRank,

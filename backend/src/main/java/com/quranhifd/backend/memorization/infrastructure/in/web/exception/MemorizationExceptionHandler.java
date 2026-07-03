@@ -70,6 +70,11 @@ public class MemorizationExceptionHandler {
         return conflict("PLAN_RESET_REJECTED", ex.getMessage());
     }
 
+    @ExceptionHandler(PlanSettingsUpdateRejectedException.class)
+    public ResponseEntity<ApiErrorResponse> handlePlanSettingsUpdateRejected(PlanSettingsUpdateRejectedException ex) {
+        return conflict("PLAN_SETTINGS_UPDATE_REJECTED", ex.getMessage());
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorResponse> handleBadRequest(IllegalArgumentException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)

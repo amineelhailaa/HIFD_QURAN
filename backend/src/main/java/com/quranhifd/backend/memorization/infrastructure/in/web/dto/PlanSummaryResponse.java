@@ -19,6 +19,15 @@ public record PlanSummaryResponse(
         @Schema(description = "Memorization direction", example = "FRONT_TO_BACK")
         Direction direction,
 
+        @Schema(description = "Selected reciter identifier", example = "987f6543-e89b-12d3-a456-426614174000")
+        UUID reciterId,
+
+        @Schema(description = "Configured number of Ayahs grouped per block", example = "5")
+        int ayahsPerBlock,
+
+        @Schema(description = "Configured number of blocks studied per session", example = "3")
+        int blocksPerSession,
+
         @Schema(description = "The rank of the Surah current progress is on", example = "2", nullable = true)
         Integer currentSurahRank,
 
@@ -33,6 +42,9 @@ public record PlanSummaryResponse(
                 result.planId(),
                 result.status(),
                 result.direction(),
+                result.reciterId(),
+                result.ayahsPerBlock(),
+                result.blocksPerSession(),
                 result.currentSurahRank(),
                 result.currentAyahRank(),
                 result.createdAt()

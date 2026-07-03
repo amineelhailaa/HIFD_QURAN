@@ -2,6 +2,7 @@ package com.quranhifd.backend.memorization.infrastructure.in.web.controller;
 
 import com.quranhifd.backend.identity.application.port.out.CurrentUserProvider;
 import com.quranhifd.backend.memorization.application.dto.CreatePlanInput;
+import com.quranhifd.backend.memorization.application.dto.UpdatePlanSettingsInput;
 import com.quranhifd.backend.memorization.application.port.in.command.*;
 import com.quranhifd.backend.memorization.application.port.in.query.*;
 import com.quranhifd.backend.memorization.infrastructure.in.web.dto.*;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class MemorizationPlanController {
 
     private final CreatePlanUseCase createPlanUseCase;
+    private final UpdatePlanSettingsUseCase updatePlanSettingsUseCase;
     private final ArchivePlanUseCase archivePlanUseCase;
     private final ListStudentPlansUseCase listStudentPlansUseCase;
     private final GetActivePlanUseCase getActivePlanUseCase;
@@ -41,6 +43,7 @@ public class MemorizationPlanController {
 
     public MemorizationPlanController(
             CreatePlanUseCase createPlanUseCase,
+            UpdatePlanSettingsUseCase updatePlanSettingsUseCase,
             ArchivePlanUseCase archivePlanUseCase,
             ListStudentPlansUseCase listStudentPlansUseCase,
             GetActivePlanUseCase getActivePlanUseCase,
@@ -55,6 +58,7 @@ public class MemorizationPlanController {
             CurrentUserProvider currentUserProvider
     ) {
         this.createPlanUseCase = createPlanUseCase;
+        this.updatePlanSettingsUseCase = updatePlanSettingsUseCase;
         this.archivePlanUseCase = archivePlanUseCase;
         this.listStudentPlansUseCase = listStudentPlansUseCase;
         this.getActivePlanUseCase = getActivePlanUseCase;
@@ -88,6 +92,28 @@ public class MemorizationPlanController {
         return ResponseEntity
                 .created(URI.create("/api/v1/memorization/plans/" + planId))
                 .body(new CreatePlanResponse(planId));
+    }
+
+    @PatchMapping("/{planId}/settings")
+    @Operation(summary = "Update plan settings", description = "Updates editable settings for an active memorization plan without changing direction or progress.")
+    @ApiResponse(responseCode = "200", description = "Plan settings updated successfully.")
+    @ApiResponse(responseCode = "400", description = "Invalid plan configuration.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "401", description = "Unauthorized.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "404", description = "Plan or reciter not found.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    @ApiResponse(responseCode = "409", description = "Conflict - Plan settings cannot be updated in this state.", content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    public PlanDetailsResponse updatePlanSettings(
+            @PathVariable @Parameter(description = "The UUID of the memorization plan", example = "123e4567-e89b-12d3-a456-426614174000") UUID planId,
+            @RequestBody UpdatePlanSettingsRequest request
+    ) {
+        UpdatePlanSettingsInput input = new UpdatePlanSettingsInput(
+                currentStudentId(),
+                planId,
+                request.reciterId(),
+                request.ayahsPerBlock(),
+                request.blocksPerSession()
+        );
+
+        return PlanDetailsResponse.from(updatePlanSettingsUseCase.execute(input));
     }
 
     @GetMapping

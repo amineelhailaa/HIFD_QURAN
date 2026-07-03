@@ -34,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class MemorizationPlanControllerTest {
 
     private final CreatePlanUseCase createPlanUseCase = mock(CreatePlanUseCase.class);
+    private final UpdatePlanSettingsUseCase updatePlanSettingsUseCase = mock(UpdatePlanSettingsUseCase.class);
     private final ArchivePlanUseCase archivePlanUseCase = mock(ArchivePlanUseCase.class);
     private final ListStudentPlansUseCase listStudentPlansUseCase = mock(ListStudentPlansUseCase.class);
     private final GetActivePlanUseCase getActivePlanUseCase = mock(GetActivePlanUseCase.class);
@@ -57,7 +58,7 @@ class MemorizationPlanControllerTest {
     void setUp() {
         when(currentUserProvider.currentUserId()).thenReturn(studentUuid);
         MemorizationPlanController controller = new MemorizationPlanController(
-                createPlanUseCase, archivePlanUseCase, listStudentPlansUseCase, getActivePlanUseCase,
+                createPlanUseCase, updatePlanSettingsUseCase, archivePlanUseCase, listStudentPlansUseCase, getActivePlanUseCase,
                 getPlanProgressUseCase, resetPlanUseCase, saveSurahUseCase,
                 unsaveSurahUseCase, getNextSessionUseCase, getPlanDetailsUseCase,
                 listSavedSurahsUseCase, getActiveSessionUseCase, currentUserProvider
@@ -110,7 +111,7 @@ class MemorizationPlanControllerTest {
     @Test
     void listPlansReturnsArray() throws Exception {
         PlanSummaryResult summary = new PlanSummaryResult(
-                planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, 2, 15, LocalDateTime.now()
+                planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, UUID.randomUUID(), 5, 3, 2, 15, LocalDateTime.now()
         );
         when(listStudentPlansUseCase.execute(any())).thenReturn(List.of(summary));
 
@@ -123,7 +124,7 @@ class MemorizationPlanControllerTest {
     @Test
     void getActivePlanReturns200WhenExists() throws Exception {
         PlanSummaryResult summary = new PlanSummaryResult(
-                planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, 2, 15, LocalDateTime.now()
+                planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK, UUID.randomUUID(), 5, 3, 2, 15, LocalDateTime.now()
         );
         when(getActivePlanUseCase.execute(any())).thenReturn(Optional.of(summary));
 
@@ -222,7 +223,7 @@ class MemorizationPlanControllerTest {
     void getPlanDetailsReturns200() throws Exception {
         PlanDetailsResult details = new PlanDetailsResult(
                 planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK,
-                5, 3, 2, 15, 120, 15, LocalDateTime.now()
+                UUID.randomUUID(), 5, 3, 2, 15, 120, 15, LocalDateTime.now()
         );
         when(getPlanDetailsUseCase.execute(any(), eq(planUuid))).thenReturn(details);
 
@@ -232,6 +233,30 @@ class MemorizationPlanControllerTest {
                 .andExpect(jsonPath("$.ayahsPerBlock").value(5))
                 .andExpect(jsonPath("$.blocksPerSession").value(3))
                 .andExpect(jsonPath("$.totalMemorized").value(120));
+    }
+
+    @Test
+    void updatePlanSettingsReturns200() throws Exception {
+        UUID reciterId = UUID.randomUUID();
+        PlanDetailsResult details = new PlanDetailsResult(
+                planUuid, PlanStatus.IN_PROGRESS, Direction.FRONT_TO_BACK,
+                reciterId, 7, 2, 2, 15, 120, 15, LocalDateTime.now()
+        );
+        when(updatePlanSettingsUseCase.execute(any())).thenReturn(details);
+
+        String body = objectMapper.writeValueAsString(Map.of(
+                "reciterId", reciterId,
+                "ayahsPerBlock", 7,
+                "blocksPerSession", 2
+        ));
+
+        mockMvc.perform(patch("/api/v1/memorization/plans/" + planUuid + "/settings")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reciterId").value(reciterId.toString()))
+                .andExpect(jsonPath("$.ayahsPerBlock").value(7))
+                .andExpect(jsonPath("$.blocksPerSession").value(2));
     }
 
     @Test

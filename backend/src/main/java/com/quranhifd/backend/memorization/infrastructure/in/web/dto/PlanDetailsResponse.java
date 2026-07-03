@@ -19,6 +19,9 @@ public record PlanDetailsResponse(
         @Schema(description = "Memorization direction", example = "FRONT_TO_BACK")
         Direction direction,
 
+        @Schema(description = "Selected reciter identifier", example = "987f6543-e89b-12d3-a456-426614174000")
+        UUID reciterId,
+
         @Schema(description = "Configured number of Ayahs grouped per block", example = "5")
         int ayahsPerBlock,
 
@@ -45,6 +48,7 @@ public record PlanDetailsResponse(
                 result.planId(),
                 result.status(),
                 result.direction(),
+                result.reciterId(),
                 result.ayahsPerBlock(),
                 result.blocksPerSession(),
                 result.currentSurahRank(),

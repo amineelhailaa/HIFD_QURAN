@@ -31,6 +31,9 @@ public class ListStudentPlansUseCaseImpl implements ListStudentPlansUseCase {
                 plan.getId().id(),
                 plan.getStatus(),
                 plan.getDirection(),
+                plan.getReciterId().value(),
+                plan.getAyahsPerBlock().value(),
+                plan.getBlocksPerSession().value(),
                 pos == null ? null : pos.surahRank(),
                 pos == null ? null : pos.ayahRankInSurah(),
                 plan.getCreatedAt()
