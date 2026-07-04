@@ -5,6 +5,7 @@ import Header from '../components/layout/Header.jsx'
 import Button from '../components/ui/Button.jsx'
 import LoadingSpinner from '../components/ui/LoadingSpinner.jsx'
 import useAuth from '../auth/useAuth.js'
+import useAudioPlayer, {AUDIO_STATUS} from '../hooks/useAudioPlayer.js'
 import pauseAudioIcon from '../assets/icons/pause_audio.svg'
 import playAudioIcon from '../assets/icons/play_audio.svg'
 import rightArrowIcon from '../assets/icons/Right arrow in black circular button.svg'
@@ -18,6 +19,7 @@ import {
 import {formatAyahReference} from '../lib/quranReferences.js'
 
 const PREVIEW_AYAH_ID = 'f95f48e0-8690-38da-b62b-fa52a646cf12'
+const PREVIEW_ERROR_MESSAGE = 'Preview is not available for this reciter right now.'
 
 const steps = [
   {id: 'reciter', label: 'Reciter'},
@@ -394,10 +396,8 @@ function PlanWizard({
 function ReciterCarousel({reciters, selectedReciterId, onSelect}) {
   const [requestedFocusIndex, setRequestedFocusIndex] = useState(0)
   const [hasBrowsed, setHasBrowsed] = useState(false)
-  const [playingReciterId, setPlayingReciterId] = useState('')
-  const [previewError, setPreviewError] = useState('')
-  const audioRef = useRef(null)
   const audioUrlCacheRef = useRef(new Map())
+  const previewAudio = useAudioPlayer()
 
   const selectedIndex = selectedReciterId
     ? reciters.findIndex((reciter) => reciter.id === selectedReciterId)
@@ -412,21 +412,15 @@ function ReciterCarousel({reciters, selectedReciterId, onSelect}) {
     {position: 'center', reciter: focusedReciter},
     {position: 'right', reciter: reciters[focusedIndex + 1]},
   ].filter((item) => item.reciter)
-
-  useEffect(() => () => {
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.src = ''
-      audioRef.current = null
-    }
-  }, [])
+  const activePreviewReciterId = (
+    previewAudio.status === AUDIO_STATUS.LOADING
+    || previewAudio.status === AUDIO_STATUS.PLAYING
+  )
+    ? previewAudio.activeKey
+    : ''
 
   function stopPreview() {
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current.currentTime = 0
-    }
-    setPlayingReciterId('')
+    previewAudio.stop({clearError: true})
   }
 
   async function handlePreview(reciter) {
@@ -434,48 +428,49 @@ function ReciterCarousel({reciters, selectedReciterId, onSelect}) {
       return
     }
 
-    if (playingReciterId === reciter.id) {
+    if (activePreviewReciterId === reciter.id) {
       stopPreview()
       return
     }
 
-    setPreviewError('')
-    stopPreview()
+    const requestId = previewAudio.beginRequest({key: reciter.id})
 
     try {
       let audioUrl = audioUrlCacheRef.current.get(reciter.id)
       if (!audioUrl) {
         const audio = await getReciterAyahAudio(reciter.id, PREVIEW_AYAH_ID)
+
+        if (!previewAudio.isCurrentRequest(requestId)) {
+          return
+        }
+
         audioUrl = audio.audioUrl
+        if (!audioUrl) {
+          throw new Error(PREVIEW_ERROR_MESSAGE)
+        }
+
         audioUrlCacheRef.current.set(reciter.id, audioUrl)
       }
 
-      const audio = new Audio(audioUrl)
-      audioRef.current = audio
-      audio.onended = () => setPlayingReciterId('')
-      audio.onerror = () => {
-        setPreviewError('Preview is not available for this reciter right now.')
-        setPlayingReciterId('')
-      }
-
-      await audio.play()
-      setPlayingReciterId(reciter.id)
+      await previewAudio.playUrl({
+        errorMessage: PREVIEW_ERROR_MESSAGE,
+        key: reciter.id,
+        requestId,
+        url: audioUrl,
+      })
     } catch {
-      setPreviewError('Preview is not available for this reciter right now.')
-      setPlayingReciterId('')
+      previewAudio.fail(requestId, PREVIEW_ERROR_MESSAGE)
     }
   }
 
   function goPrevious() {
     stopPreview()
-    setPreviewError('')
     setHasBrowsed(true)
     setRequestedFocusIndex(Math.max(0, focusedIndex - 1))
   }
 
   function goNext() {
     stopPreview()
-    setPreviewError('')
     setHasBrowsed(true)
     setRequestedFocusIndex(Math.min(lastReciterIndex, focusedIndex + 1))
   }
@@ -528,7 +523,7 @@ function ReciterCarousel({reciters, selectedReciterId, onSelect}) {
         <div className="reciter-carousel__stage" aria-live="polite">
           {visibleReciters.map(({position, reciter}) => {
             const isSelected = Boolean(selectedReciterId) && selectedReciterId === reciter.id
-            const isPlaying = playingReciterId === reciter.id
+            const isPlaying = activePreviewReciterId === reciter.id
             const isFocused = position === 'center'
             const reciterName = reciter.displayName || reciter.name
 
@@ -579,7 +574,7 @@ function ReciterCarousel({reciters, selectedReciterId, onSelect}) {
         </Button>
       </div>
 
-      {previewError && <p className="reciter-browser__message">{previewError}</p>}
+      {previewAudio.error && <p className="reciter-browser__message">{previewAudio.error}</p>}
     </div>
   )
 }

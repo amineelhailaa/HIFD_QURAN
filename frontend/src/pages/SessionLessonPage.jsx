@@ -1,9 +1,11 @@
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {useCallback, useEffect, useMemo, useState} from 'react'
 import {Link, useNavigate, useParams} from 'react-router-dom'
 import DashboardSidebar from '../components/layout/DashboardSidebar.jsx'
 import AssetIcon from '../components/ui/DashboardAssetIcon.jsx'
 import Button from '../components/ui/Button.jsx'
 import LoadingSpinner from '../components/ui/LoadingSpinner.jsx'
+import useLessonAudioSequence from '../hooks/useLessonAudioSequence.js'
+import {AUDIO_STATUS} from '../hooks/useAudioPlayer.js'
 import {
   advanceSessionBlockPhase,
   completeMemorizationSession,
@@ -13,6 +15,8 @@ import bookIcon from '../assets/icons/dashboard-book.svg'
 import progressIcon from '../assets/icons/dashboard-progress.svg'
 import targetIcon from '../assets/icons/dashboard-target.svg'
 import verseMarkIcon from '../assets/icons/verse-mark.svg'
+import pauseAudioIcon from '../assets/icons/pause_audio.svg'
+import playAudioIcon from '../assets/icons/play_audio.svg'
 
 const STEP_ORDER = ['listen', 'recall30', 'recall70']
 
@@ -51,7 +55,6 @@ const phaseStepMap = {
 function SessionLessonPage() {
   const {sessionId} = useParams()
   const navigate = useNavigate()
-  const audioRef = useRef(null)
   const [session, setSession] = useState(null)
   const [currentBlockIndex, setCurrentBlockIndex] = useState(0)
   const [stepId, setStepId] = useState('listen')
@@ -61,9 +64,17 @@ function SessionLessonPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [isReadyToComplete, setIsReadyToComplete] = useState(false)
   const [error, setError] = useState('')
-  const [audioError, setAudioError] = useState('')
 
   const currentBlock = session?.blocks?.[currentBlockIndex] ?? null
+  const {
+    canPlaySequence: hasPlayableSequence,
+    error: audioError,
+    playAyah,
+    startSequencePlayback,
+    status: sequenceStatus,
+    stopPlayback: cancelPlayback,
+    toggleSequencePlayback,
+  } = useLessonAudioSequence(currentBlock?.ayahViews ?? [])
   const currentStep = stepConfig[stepId]
   const isRecallStep = Boolean(currentStep?.hiddenPercent)
   const recallScope = `${currentBlock?.blockId ?? 'none'}:${stepId}`
@@ -113,6 +124,12 @@ function SessionLessonPage() {
   const canMoveNext = !isSaving && (
     isReadyToComplete || !isRecallStep || allWordsRevealed
   )
+  const canPlaySequence = stepId === 'listen' && hasPlayableSequence
+  const sequenceButtonLabel = sequenceStatus === AUDIO_STATUS.PLAYING
+    ? 'Pause lesson recitation'
+    : sequenceStatus === AUDIO_STATUS.PAUSED
+      ? 'Resume lesson recitation'
+      : 'Play lesson recitation'
 
   const hydrateSession = useCallback((payload) => {
     if (payload.status === 'FINISHED') {
@@ -156,26 +173,6 @@ function SessionLessonPage() {
     }
   }, [hydrateSession, sessionId])
 
-  const playAyah = useCallback(async (ayahIndex) => {
-    const ayah = currentBlock?.ayahViews?.[ayahIndex]
-
-    if (!ayah?.audioUrl) {
-      setAudioError('Audio is not available for this ayah.')
-      return
-    }
-
-    audioRef.current?.pause()
-    const audio = new Audio(ayah.audioUrl)
-    audioRef.current = audio
-    setAudioError('')
-
-    try {
-      await audio.play()
-    } catch {
-      setAudioError('Select play again if audio does not start.')
-    }
-  }, [currentBlock])
-
   useEffect(() => {
     let isMounted = true
 
@@ -206,19 +203,22 @@ function SessionLessonPage() {
 
     return () => {
       isMounted = false
-      audioRef.current?.pause()
+      cancelPlayback({updateState: false})
     }
-  }, [hydrateSession, sessionId])
+  }, [cancelPlayback, hydrateSession, sessionId])
 
   useEffect(() => {
     if (currentBlock && stepId === 'listen') {
       const timer = window.setTimeout(() => {
-        playAyah(0)
+        void startSequencePlayback({autoplay: true})
       }, 0)
 
-      return () => window.clearTimeout(timer)
+      return () => {
+        window.clearTimeout(timer)
+        cancelPlayback({updateState: false})
+      }
     }
-  }, [currentBlock, playAyah, stepId])
+  }, [cancelPlayback, currentBlock, startSequencePlayback, stepId])
 
   function updateSessionBlock(updatedBlock) {
     setSession((current) => ({
@@ -235,6 +235,7 @@ function SessionLessonPage() {
   }
 
   async function completeLesson(completedSession = session) {
+    cancelPlayback()
     await completeMemorizationSession(completedSession.sessionId)
     navigate('/dashboard', {replace: true})
   }
@@ -271,11 +272,13 @@ function SessionLessonPage() {
       updateSessionBlock(updatedBlock)
 
       if (stepId === 'listen') {
+        cancelPlayback()
         setStepId('recall30')
         return
       }
 
       if (stepId === 'recall30') {
+        cancelPlayback()
         setStepId('recall70')
         return
       }
@@ -301,6 +304,7 @@ function SessionLessonPage() {
 
       const nextBlockIndex = currentBlockIndex + 1
       const nextBlock = session.blocks[nextBlockIndex]
+      cancelPlayback()
       setCurrentBlockIndex(nextBlockIndex)
       setStepId(phaseStepMap[nextBlock?.phase] ?? 'listen')
     } catch (requestError) {
@@ -421,7 +425,26 @@ function SessionLessonPage() {
               <AssetIcon src={getStepIcon(stepId)} />
               <h2 id="session-step-title">{currentStep.title}</h2>
             </div>
-            <span className="dashboard-badge">{currentStep.label}</span>
+            <div className="session-panel__heading-actions">
+              {stepId === 'listen' && (
+                <Button
+                  aria-label={sequenceButtonLabel}
+                  className="session-sequence-button"
+                  disabled={!canPlaySequence}
+                  onClick={toggleSequencePlayback}
+                  size="small"
+                  title={sequenceButtonLabel}
+                  variant="outline"
+                >
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    src={sequenceStatus === AUDIO_STATUS.PLAYING ? pauseAudioIcon : playAudioIcon}
+                  />
+                </Button>
+              )}
+              <span className="dashboard-badge">{currentStep.label}</span>
+            </div>
           </div>
           <p className="session-panel__intro">{currentStep.description}</p>
 

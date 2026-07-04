@@ -3201,6 +3201,25 @@
   gap: var(--space-3);
 }
 
+.session-panel__heading-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.session-sequence-button {
+  width: 38px;
+  min-width: 38px;
+  padding-right: 0;
+  padding-left: 0;
+}
+
+.session-sequence-button img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
 .session-panel__heading h2 {
   color: var(--color-heading);
   font-family: var(--font-serif);

@@ -3,6 +3,7 @@ import {Link, useParams} from 'react-router-dom'
 import Footer from '../components/layout/Footer.jsx'
 import Header from '../components/layout/Header.jsx'
 import Button from '../components/ui/Button.jsx'
+import useAudioPlayer, {AUDIO_STATUS} from '../hooks/useAudioPlayer.js'
 import {getReciterAyahAudio, getSurahDetails, listReciters} from '../lib/api.js'
 import {getSurahName, SURAH_AYAH_COUNTS} from '../lib/quranReferences.js'
 import verseMarkIcon from '../assets/icons/verse-mark.svg'
@@ -25,16 +26,28 @@ function SurahDetailContent({rank}) {
   const [isInitialLoading, setIsInitialLoading] = useState(hasValidRank)
   const [isPageLoading, setIsPageLoading] = useState(false)
   const [error, setError] = useState(hasValidRank ? '' : 'Surah not found.')
-  const [audioError, setAudioError] = useState('')
-  const [playingAyahId, setPlayingAyahId] = useState('')
-  const audioRef = useRef(null)
   const audioReciterRef = useRef(null)
   const sentinelRef = useRef(null)
   const activeRankRef = useRef(rank)
   const pageLoadRef = useRef({loading: false, pages: new Set()})
-  const playbackRequestRef = useRef(0)
+  const {
+    activeKey: audioActiveKey,
+    beginRequest: beginAudioRequest,
+    clearError: clearAudioError,
+    error: audioError,
+    fail: failAudioRequest,
+    isCurrentRequest: isCurrentAudioRequest,
+    playUrl: playAudioUrl,
+    status: audioStatus,
+  } = useAudioPlayer()
 
   const hasMoreAyahs = pageInfo.totalPages === null || pageInfo.nextPage < pageInfo.totalPages
+  const playingAyahId = (
+    audioStatus === AUDIO_STATUS.LOADING
+    || audioStatus === AUDIO_STATUS.PLAYING
+  )
+    ? audioActiveKey
+    : ''
 
   const applySurahResponse = useCallback((response, pageNumber, replace) => {
     const ayahPage = response?.ayahs ?? {}
@@ -57,7 +70,7 @@ function SurahDetailContent({rank}) {
 
     pageLoadRef.current.loading = true
     setError('')
-    setAudioError('')
+    clearAudioError()
 
     if (pageNumber === 0) {
       setIsInitialLoading(true)
@@ -89,7 +102,7 @@ function SurahDetailContent({rank}) {
         setIsPageLoading(false)
       }
     }
-  }, [applySurahResponse, hasValidRank, rank])
+  }, [applySurahResponse, clearAudioError, hasValidRank, rank])
 
   useEffect(() => {
     activeRankRef.current = rank
@@ -145,47 +158,28 @@ function SurahDetailContent({rank}) {
     return () => observer.disconnect()
   }, [error, hasMoreAyahs, isInitialLoading, isPageLoading, loadAyahPage, pageInfo.nextPage])
 
-  useEffect(() => {
-    return () => {
-      playbackRequestRef.current += 1
-
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current = null
-      }
-    }
-  }, [])
-
   const fallbackSurah = useMemo(() => normalizeSurah(null, rank), [rank])
   const visibleSurah = surah ?? fallbackSurah
 
   const playAyah = useCallback(async (ayah) => {
     if (!ayah?.id) {
-      setAudioError('Audio is not available for this ayah.')
+      const requestId = beginAudioRequest()
+      failAudioRequest(requestId, 'Audio is not available for this ayah.')
       return
     }
 
-    const playbackRequestId = playbackRequestRef.current + 1
-    playbackRequestRef.current = playbackRequestId
-
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current = null
-    }
-
-    setAudioError('')
-    setPlayingAyahId(ayah.id)
+    const requestId = beginAudioRequest({key: ayah.id})
 
     try {
       const reciter = await resolveAudioReciter(audioReciterRef)
 
-      if (playbackRequestRef.current !== playbackRequestId) {
+      if (!isCurrentAudioRequest(requestId)) {
         return
       }
 
       const audioResponse = await getReciterAyahAudio(reciter.id, ayah.id)
 
-      if (playbackRequestRef.current !== playbackRequestId) {
+      if (!isCurrentAudioRequest(requestId)) {
         return
       }
 
@@ -194,32 +188,15 @@ function SurahDetailContent({rank}) {
         throw new Error('Audio is not available for this ayah.')
       }
 
-      const audio = new Audio(audioUrl)
-      audioRef.current = audio
-      audio.addEventListener('ended', () => {
-        if (playbackRequestRef.current === playbackRequestId) {
-          setPlayingAyahId('')
-          audioRef.current = null
-        }
-      }, {once: true})
-      await audio.play()
-
-      if (playbackRequestRef.current !== playbackRequestId) {
-        audio.pause()
-
-        if (audioRef.current === audio) {
-          audioRef.current = null
-        }
-      }
+      await playAudioUrl({
+        key: ayah.id,
+        requestId,
+        url: audioUrl,
+      })
     } catch (requestError) {
-      if (playbackRequestRef.current !== playbackRequestId) {
-        return
-      }
-
-      setAudioError(requestError.message)
-      setPlayingAyahId('')
+      failAudioRequest(requestId, requestError.message)
     }
-  }, [])
+  }, [beginAudioRequest, failAudioRequest, isCurrentAudioRequest, playAudioUrl])
 
   return (
     <div className="surah-detail-page">
