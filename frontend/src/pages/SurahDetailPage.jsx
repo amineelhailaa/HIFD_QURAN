@@ -4,8 +4,11 @@ import Footer from '../components/layout/Footer.jsx'
 import Header from '../components/layout/Header.jsx'
 import Button from '../components/ui/Button.jsx'
 import useAudioPlayer, {AUDIO_STATUS} from '../hooks/useAudioPlayer.js'
+import useSequentialAudioPlayer from '../hooks/useSequentialAudioPlayer.js'
 import {getReciterAyahAudio, getSurahDetails, listReciters} from '../lib/api.js'
 import {getSurahName, SURAH_AYAH_COUNTS} from '../lib/quranReferences.js'
+import pauseAudioIcon from '../assets/icons/pause_audio.svg'
+import playAudioIcon from '../assets/icons/play_audio.svg'
 import verseMarkIcon from '../assets/icons/verse-mark.svg'
 
 const AYAH_PAGE_SIZE = 12
@@ -29,6 +32,8 @@ function SurahDetailContent({rank}) {
   const audioReciterRef = useRef(null)
   const sentinelRef = useRef(null)
   const activeRankRef = useRef(rank)
+  const ayahsRef = useRef([])
+  const pageInfoRef = useRef({nextPage: 0, totalPages: null})
   const pageLoadRef = useRef({loading: false, pages: new Set()})
   const {
     activeKey: audioActiveKey,
@@ -39,29 +44,32 @@ function SurahDetailContent({rank}) {
     isCurrentRequest: isCurrentAudioRequest,
     playUrl: playAudioUrl,
     status: audioStatus,
+    stop: stopSingleAyahPlayback,
   } = useAudioPlayer()
 
   const hasMoreAyahs = pageInfo.totalPages === null || pageInfo.nextPage < pageInfo.totalPages
-  const playingAyahId = (
-    audioStatus === AUDIO_STATUS.LOADING
-    || audioStatus === AUDIO_STATUS.PLAYING
-  )
-    ? audioActiveKey
-    : ''
-
   const applySurahResponse = useCallback((response, pageNumber, replace) => {
     const ayahPage = response?.ayahs ?? {}
     const nextAyahs = normalizeAyahs(ayahPage.content)
     const currentPage = Number(ayahPage.page ?? pageNumber)
-
-    setSurah(normalizeSurah(response?.surah, rank))
-    setAyahs((currentAyahs) => replace ? nextAyahs : mergeAyahs(currentAyahs, nextAyahs))
-    setPageInfo({
+    const nextPageInfo = {
       nextPage: currentPage + 1,
       totalPages: Number(ayahPage.totalPages ?? currentPage + 1),
-    })
+    }
+
+    setSurah(normalizeSurah(response?.surah, rank))
+    ayahsRef.current = replace ? nextAyahs : mergeAyahs(ayahsRef.current, nextAyahs)
+    setAyahs(ayahsRef.current)
+    pageInfoRef.current = nextPageInfo
+    setPageInfo(nextPageInfo)
     pageLoadRef.current.pages.add(pageNumber)
   }, [rank])
+
+  const waitForPageLoad = useCallback(async () => {
+    while (pageLoadRef.current.loading) {
+      await wait(80)
+    }
+  }, [])
 
   const loadAyahPage = useCallback(async (pageNumber, {replace = false} = {}) => {
     if (!hasValidRank || pageLoadRef.current.loading || (!replace && pageLoadRef.current.pages.has(pageNumber))) {
@@ -103,6 +111,101 @@ function SurahDetailContent({rank}) {
       }
     }
   }, [applySurahResponse, clearAudioError, hasValidRank, rank])
+
+  const loadSequenceAyahPage = useCallback(async (pageNumber) => {
+    if (!hasValidRank || pageLoadRef.current.pages.has(pageNumber)) {
+      return ayahsRef.current
+    }
+
+    await waitForPageLoad()
+
+    if (pageLoadRef.current.pages.has(pageNumber)) {
+      return ayahsRef.current
+    }
+
+    pageLoadRef.current.loading = true
+    setIsPageLoading(true)
+
+    try {
+      const response = await getSurahDetails(rank, {page: pageNumber, size: AYAH_PAGE_SIZE})
+
+      if (activeRankRef.current === rank) {
+        applySurahResponse(response, pageNumber, false)
+      }
+    } finally {
+      pageLoadRef.current.loading = false
+
+      if (activeRankRef.current === rank) {
+        setIsPageLoading(false)
+      }
+    }
+
+    return ayahsRef.current
+  }, [applySurahResponse, hasValidRank, rank, waitForPageLoad])
+
+  const ensureAyahForSequence = useCallback(async (ayahIndex) => {
+    while (ayahIndex >= ayahsRef.current.length) {
+      const currentPageInfo = pageInfoRef.current
+      const hasAnotherPage = currentPageInfo.totalPages === null
+        || currentPageInfo.nextPage < currentPageInfo.totalPages
+
+      if (!hasAnotherPage) {
+        return null
+      }
+
+      await loadSequenceAyahPage(currentPageInfo.nextPage)
+    }
+
+    return ayahsRef.current[ayahIndex] ?? null
+  }, [loadSequenceAyahPage])
+
+  const resolveSequenceAyah = useCallback(async (ayahIndex) => {
+    const ayah = await ensureAyahForSequence(ayahIndex)
+
+    if (!ayah) {
+      return null
+    }
+
+    return {
+      index: ayahIndex,
+      item: ayah,
+    }
+  }, [ensureAyahForSequence])
+
+  const resolveSequenceAudioUrl = useCallback(async (ayah) => {
+    const reciter = await resolveAudioReciter(audioReciterRef)
+    const audioResponse = await getReciterAyahAudio(reciter.id, ayah.id)
+    return audioResponse?.audioUrl
+  }, [])
+
+  const getSequenceAyahKey = useCallback((ayah) => ayah.id, [])
+
+  const {
+    activeKey: sequencePlayingAyahId,
+    error: sequenceError,
+    start: startSequencePlayback,
+    status: sequenceStatus,
+    stop: stopSurahSequence,
+    toggle: toggleSequencePlayback,
+  } = useSequentialAudioPlayer({
+    getKey: getSequenceAyahKey,
+    resolveAudioUrl: resolveSequenceAudioUrl,
+    resolveItem: resolveSequenceAyah,
+    unavailableMessage: 'Audio is not available for this ayah.',
+  })
+
+  const canPlaySurah = hasValidRank && ayahs.length > 0
+  const sequenceButtonLabel = sequenceStatus === AUDIO_STATUS.PLAYING
+    ? 'Pause Surah recitation'
+    : sequenceStatus === AUDIO_STATUS.PAUSED
+      ? 'Resume Surah recitation'
+      : 'Play Surah recitation'
+  const playingAyahId = (
+    audioStatus === AUDIO_STATUS.LOADING
+    || audioStatus === AUDIO_STATUS.PLAYING
+  )
+    ? audioActiveKey
+    : sequencePlayingAyahId
 
   useEffect(() => {
     activeRankRef.current = rank
@@ -158,10 +261,16 @@ function SurahDetailContent({rank}) {
     return () => observer.disconnect()
   }, [error, hasMoreAyahs, isInitialLoading, isPageLoading, loadAyahPage, pageInfo.nextPage])
 
+  useEffect(() => () => {
+    stopSurahSequence({updateState: false})
+  }, [stopSurahSequence])
+
   const fallbackSurah = useMemo(() => normalizeSurah(null, rank), [rank])
   const visibleSurah = surah ?? fallbackSurah
 
   const playAyah = useCallback(async (ayah) => {
+    stopSurahSequence({clearError: true})
+
     if (!ayah?.id) {
       const requestId = beginAudioRequest()
       failAudioRequest(requestId, 'Audio is not available for this ayah.')
@@ -196,7 +305,17 @@ function SurahDetailContent({rank}) {
     } catch (requestError) {
       failAudioRequest(requestId, requestError.message)
     }
-  }, [beginAudioRequest, failAudioRequest, isCurrentAudioRequest, playAudioUrl])
+  }, [beginAudioRequest, failAudioRequest, isCurrentAudioRequest, playAudioUrl, stopSurahSequence])
+
+  const toggleSurahSequence = useCallback(() => {
+    if (sequenceStatus !== AUDIO_STATUS.PLAYING && sequenceStatus !== AUDIO_STATUS.PAUSED) {
+      stopSingleAyahPlayback({clearError: true})
+      void startSequencePlayback()
+      return
+    }
+
+    toggleSequencePlayback()
+  }, [sequenceStatus, startSequencePlayback, stopSingleAyahPlayback, toggleSequencePlayback])
 
   return (
     <div className="surah-detail-page">
@@ -205,7 +324,24 @@ function SurahDetailContent({rank}) {
         <section className="surah-detail-workspace" aria-labelledby="surah-detail-title">
           <div className="container">
             <header className="surah-detail__header">
-              <Button as={Link} to="/quran" variant="outline" size="small">Back to Surahs</Button>
+              <div className="surah-detail__actions">
+                <Button as={Link} to="/quran" variant="outline" size="small">Back to Surahs</Button>
+                <Button
+                  aria-label={sequenceButtonLabel}
+                  className="session-sequence-button"
+                  disabled={!canPlaySurah}
+                  onClick={toggleSurahSequence}
+                  size="small"
+                  title={sequenceButtonLabel}
+                  variant="outline"
+                >
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    src={sequenceStatus === AUDIO_STATUS.PLAYING ? pauseAudioIcon : playAudioIcon}
+                  />
+                </Button>
+              </div>
               <div>
                 <h1 id="surah-detail-title" dir="rtl" lang="ar">{visibleSurah.name}</h1>
               </div>
@@ -220,7 +356,9 @@ function SurahDetailContent({rank}) {
 
             {!error && (
               <>
-                {audioError && <p className="session-message" role="alert">{audioError}</p>}
+                {(audioError || sequenceError) && (
+                  <p className="session-message" role="alert">{audioError || sequenceError}</p>
+                )}
 
                 <div className="session-ayah-list surah-ayah-list" aria-live="polite">
                   {ayahs.map((ayah) => (
@@ -344,6 +482,12 @@ async function resolveAudioReciter(audioReciterRef) {
 
   audioReciterRef.current = reciter
   return reciter
+}
+
+function wait(duration) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, duration)
+  })
 }
 
 export default SurahDetailPage

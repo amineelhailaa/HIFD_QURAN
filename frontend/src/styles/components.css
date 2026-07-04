@@ -1032,6 +1032,12 @@
   margin-bottom: var(--space-6);
 }
 
+.surah-detail__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .surah-detail__header .button {
   justify-self: start;
 }
