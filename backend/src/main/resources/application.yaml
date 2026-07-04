@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: backend
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://127.0.0.1:8180/realms/elearning}
+
+audio:
+  provider: islamic-network
+  default-reciter: ar.alafasy
+
+keycloak:
+  admin:
+    server-url: ${KEYCLOAK_ADMIN_SERVER_URL:http://127.0.0.1:8180}
+    realm: ${KEYCLOAK_ADMIN_REALM:elearning}
+    client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:hifd-backend-admin}
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:dev-backend-admin-secret}
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+    doc-expansion: none
+    display-request-duration: true
+  api-docs:
+    path: /v3/api-docs
+  show-actuator: false
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  group-configs:
+    - group: quran
+      display-name: "📖 Quran Data"
+      paths-to-match: /api/v1/quran/**
+    - group: identity
+      display-name: "👤 Identity & User Profile"
+      paths-to-match: /api/v1/identity/**, /api/v1/health
+    - group: memorization
+      display-name: "📝 Memorization (Student)"
+      paths-to-match: /api/v1/memorization/**
+    - group: admin
+      display-name: "🔧 Admin"
+      paths-to-match: /api/v1/admin/**
+

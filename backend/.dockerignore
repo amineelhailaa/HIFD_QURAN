@@ -1,0 +1,10 @@
+target/
+*.iml
+.idea/
+.mvn/wrapper/maven-wrapper.jar
+.env
+.env.*
+!.env.example
+HELP.md
+.git/
+node_modules/

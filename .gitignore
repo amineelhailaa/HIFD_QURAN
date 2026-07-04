@@ -1,0 +1,18 @@
+# Global IDEs
+.idea/
+.vscode/
+*.iml
+.m2/
+
+# Global OS
+.DS_Store
+Thumbs.db
+
+# Global Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+
