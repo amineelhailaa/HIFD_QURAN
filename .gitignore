@@ -16,6 +16,3 @@ Thumbs.db
 # Node
 node_modules/
 
-# AI tools
-.claude/
-.junie/
