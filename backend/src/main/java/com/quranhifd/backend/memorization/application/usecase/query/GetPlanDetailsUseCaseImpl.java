@@ -34,6 +34,7 @@ public class GetPlanDetailsUseCaseImpl implements GetPlanDetailsUseCase {
                 plan.getId().id(),
                 plan.getStatus(),
                 plan.getDirection(),
+                plan.getReciterId().value(),
                 plan.getAyahsPerBlock().value(),
                 plan.getBlocksPerSession().value(),
                 pos == null ? null : pos.surahRank(),

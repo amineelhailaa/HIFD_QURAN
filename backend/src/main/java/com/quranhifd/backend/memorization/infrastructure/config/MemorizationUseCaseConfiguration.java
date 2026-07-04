@@ -101,6 +101,16 @@ public class MemorizationUseCaseConfiguration {
     }
 
     @Bean
+    public UpdatePlanSettingsUseCase updatePlanSettingsUseCase(
+            MemorizationAccessPolicy accessPolicy,
+            PlanRepository planRepository,
+            QuranReferencePort quranReferencePort) {
+        UpdatePlanSettingsUseCase delegate = new UpdatePlanSettingsUseCaseImpl(
+                accessPolicy, planRepository, quranReferencePort);
+        return new TransactionalUpdatePlanSettingsUseCase(delegate);
+    }
+
+    @Bean
     public SaveSurahUseCase saveSurahUseCase(
             MemorizationAccessPolicy accessPolicy,
             PlanRepository planRepository,
@@ -156,14 +166,25 @@ public class MemorizationUseCaseConfiguration {
     }
 
     @Bean
+    public GetLastCompletedSessionUseCase getLastCompletedSessionUseCase(
+            MemorizationAccessPolicy accessPolicy,
+            SessionRepository sessionRepository,
+            SessionResultAssembler sessionResultAssembler) {
+        return new GetLastCompletedSessionUseCaseImpl(accessPolicy, sessionRepository, sessionResultAssembler);
+    }
+
+    @Bean
     public GetMemorizationDashboardUseCase getMemorizationDashboardUseCase(
             GetActivePlanUseCase getActivePlanUseCase,
             GetPlanProgressUseCase getPlanProgressUseCase,
             GetActiveSessionUseCase getActiveSessionUseCase,
-            GetStudentStreakUseCase getStudentStreakUseCase) {
+            GetLastCompletedSessionUseCase getLastCompletedSessionUseCase,
+            GetStudentStreakUseCase getStudentStreakUseCase,
+            GetStreakHistoryUseCase getStreakHistoryUseCase) {
         return new GetMemorizationDashboardUseCaseImpl(
                 getActivePlanUseCase, getPlanProgressUseCase,
-                getActiveSessionUseCase, getStudentStreakUseCase);
+                getActiveSessionUseCase, getLastCompletedSessionUseCase,
+                getStudentStreakUseCase, getStreakHistoryUseCase);
     }
 
     @Bean

@@ -3,6 +3,8 @@ package com.quranhifd.backend.memorization.infrastructure.transaction;
 import com.quranhifd.backend.memorization.application.dto.AdvanceBlockPhaseInput;
 import com.quranhifd.backend.memorization.application.dto.BlockResult;
 import com.quranhifd.backend.memorization.application.dto.CreatePlanInput;
+import com.quranhifd.backend.memorization.application.dto.PlanDetailsResult;
+import com.quranhifd.backend.memorization.application.dto.UpdatePlanSettingsInput;
 import com.quranhifd.backend.memorization.application.port.in.command.*;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -77,6 +79,20 @@ public class TransactionalMemorizationUseCases {
         @Transactional
         public void execute(UUID studentId, UUID planId) {
             delegate.execute(studentId, planId);
+        }
+    }
+
+    public static class TransactionalUpdatePlanSettingsUseCase implements UpdatePlanSettingsUseCase {
+        private final UpdatePlanSettingsUseCase delegate;
+
+        public TransactionalUpdatePlanSettingsUseCase(UpdatePlanSettingsUseCase delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        @Transactional
+        public PlanDetailsResult execute(UpdatePlanSettingsInput input) {
+            return delegate.execute(input);
         }
     }
 

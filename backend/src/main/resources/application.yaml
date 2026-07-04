@@ -23,6 +23,13 @@ audio:
   provider: islamic-network
   default-reciter: ar.alafasy
 
+keycloak:
+  admin:
+    server-url: ${KEYCLOAK_ADMIN_SERVER_URL:http://127.0.0.1:8180}
+    realm: ${KEYCLOAK_ADMIN_REALM:elearning}
+    client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:hifd-backend-admin}
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:dev-backend-admin-secret}
+
 server:
   port: 8080
 

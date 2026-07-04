@@ -20,8 +20,8 @@ public class SessionMapper {
         this.blockMapper = blockMapper;
     }
 
-    public Session toDomain(SessionEntity entity, List<BlockEntity> blockEntities) {
-        List<Block> blocks = blockEntities.stream()
+    public Session toDomain(SessionEntity entity) {
+        List<Block> blocks = entity.getBlocks().stream()
                 .map(blockMapper::toDomain)
                 .toList();
 
@@ -44,12 +44,16 @@ public class SessionMapper {
         entity.setPlanAyahStatesVersion(session.getPlanAyahStatesVersion());
         entity.setCreatedAt(session.getCreatedAt());
         entity.setCompletedAt(session.getCompletedAt());
-        return entity;
-    }
 
-    public List<BlockEntity> toBlockEntities(Session session) {
-        return session.getBlocks().stream()
-                .map(block -> blockMapper.toEntity(block, session.getId().id()))
+        List<BlockEntity> blockEntities = session.getBlocks().stream()
+                .map(block -> {
+                    BlockEntity be = blockMapper.toEntity(block);
+                    be.setSession(entity);
+                    return be;
+                })
                 .toList();
+        entity.setBlocks(blockEntities);
+
+        return entity;
     }
 }

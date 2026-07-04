@@ -6,5 +6,6 @@ public record DashboardResult(
         Optional<PlanSummaryResult> activePlan,
         Optional<PlanProgressResult> progress,
         Optional<SessionResult> activeSession,
-        StreakResult streak
+        Optional<SessionResult> lastSession,
+        DashboardStreakResult streak
 ) { }

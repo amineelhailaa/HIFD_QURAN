@@ -11,6 +11,7 @@ public interface SessionRepository {
     Session save(Session session);
     Optional<Session> findById(SessionId id);
     Optional<Session> findActiveByPlanId(PlanId planId);
+    Optional<Session> findLatestCompletedByPlanId(PlanId planId);
     List<Session> findAllByPlanId(PlanId planId);
     void delete(Session session);
 }

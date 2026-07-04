@@ -15,15 +15,19 @@ public record DashboardResponse(
         @Schema(description = "Details of the currently active study session (null if no active session exists)", nullable = true)
         SessionResponse activeSession,
 
+        @Schema(description = "Most recent completed study session for the active plan (null if none exists)", nullable = true)
+        SessionResponse lastSession,
+
         @Schema(description = "Student's current memorization streak statistics")
-        StreakResponse streak
+        DashboardStreakResponse streak
 ) {
     public static DashboardResponse from(DashboardResult result) {
         return new DashboardResponse(
                 result.activePlan().map(PlanSummaryResponse::from).orElse(null),
                 result.progress().map(PlanProgressResponse::from).orElse(null),
                 result.activeSession().map(SessionResponse::from).orElse(null),
-                StreakResponse.from(result.streak())
+                result.lastSession().map(SessionResponse::from).orElse(null),
+                DashboardStreakResponse.from(result.streak())
         );
     }
 }

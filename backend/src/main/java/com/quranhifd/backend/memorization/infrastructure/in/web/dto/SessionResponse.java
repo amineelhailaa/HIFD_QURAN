@@ -3,6 +3,7 @@ package com.quranhifd.backend.memorization.infrastructure.in.web.dto;
 import com.quranhifd.backend.memorization.application.dto.SessionResult;
 import com.quranhifd.backend.memorization.domain.values.SessionStatus;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;
@@ -18,6 +19,9 @@ public record SessionResponse(
         @Schema(description = "Lifecycle status of the session", example = "ACTIVE")
         SessionStatus status,
 
+        @Schema(description = "Timestamp when the session was completed (null while active)", nullable = true)
+        LocalDateTime completedAt,
+
         @Schema(description = "List of learning blocks to study/complete in this session")
         List<BlockResponse> blocks
 ) {
@@ -26,6 +30,7 @@ public record SessionResponse(
                 result.sessionId(),
                 result.planId(),
                 result.status(),
+                result.completedAt(),
                 result.blocks().stream().map(BlockResponse::from).toList()
         );
     }

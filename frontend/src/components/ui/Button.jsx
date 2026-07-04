@@ -1,12 +1,12 @@
-function Button({children, variant = 'primary', size = 'normal', className = '', ...props}) {
+function Button({as: Component = 'button', children, variant = 'primary', size = 'normal', className = '', ...props}) {
   const classes = ['button', `button--${variant}`, `button--${size}`, className]
     .filter(Boolean)
     .join(' ')
 
   return (
-    <button className={classes} type="button" {...props}>
+    <Component className={classes} type={Component === 'button' ? 'button' : undefined} {...props}>
       {children}
-    </button>
+    </Component>
   )
 }
 

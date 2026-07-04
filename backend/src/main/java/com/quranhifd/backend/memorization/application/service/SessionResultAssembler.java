@@ -40,6 +40,7 @@ public class SessionResultAssembler {
                 session.getId().id(),
                 session.getPlanId().id(),
                 session.getStatus(),
+                session.getCompletedAt(),
                 blockResults
         );
     }

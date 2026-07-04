@@ -1,8 +1,10 @@
+import {Link} from 'react-router-dom'
+
 const links = [
-  {label: 'How It Works', href: '#method'},
-  {label: 'Features', href: '#features'},
-  {label: 'Quran', href: '#quran'},
-  {label: 'About', href: '#about'},
+  {label: 'How It Works', to: '/#method'},
+  {label: 'Features', to: '/#features'},
+  {label: 'Quran', to: '/quran'},
+  {label: 'About', to: '/#about'},
 ]
 
 function Navbar({isOpen, onToggle}) {
@@ -22,8 +24,8 @@ function Navbar({isOpen, onToggle}) {
       </button>
       <ul className={`navbar__links${isOpen ? ' navbar__links--open' : ''}`} id="primary-menu">
         {links.map((link) => (
-          <li key={link.href}>
-            <a href={link.href}>{link.label}</a>
+          <li key={link.to}>
+            <Link to={link.to}>{link.label}</Link>
           </li>
         ))}
       </ul>

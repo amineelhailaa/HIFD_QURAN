@@ -31,10 +31,9 @@ public class BlockMapper {
         );
     }
 
-    public BlockEntity toEntity(Block block, UUID sessionId) {
+    public BlockEntity toEntity(Block block) {
         BlockEntity entity = new BlockEntity();
         entity.setId(block.getId().id());
-        entity.setSessionId(sessionId);
         entity.setAyahRefs(serializeAyahRefs(block.getAyahRefs()));
         entity.setPhase(block.getPhase().name());
         entity.setBlockOrder(block.getOrder());

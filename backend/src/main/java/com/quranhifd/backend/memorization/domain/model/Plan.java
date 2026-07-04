@@ -1,6 +1,7 @@
 package com.quranhifd.backend.memorization.domain.model;
 
 import com.quranhifd.backend.memorization.domain.exception.PlanResetRejectedException;
+import com.quranhifd.backend.memorization.domain.exception.PlanSettingsUpdateRejectedException;
 import com.quranhifd.backend.memorization.domain.exception.SaveRejectedException;
 import com.quranhifd.backend.memorization.domain.exception.SessionStaleException;
 import com.quranhifd.backend.memorization.domain.exception.UnsaveRejectedException;
@@ -14,10 +15,10 @@ public class Plan {
 
     private final PlanId id;
     private final StudentId studentId;
-    private final ReciterId reciterId;
+    private ReciterId reciterId;
     private final Direction direction;
-    private final AyahsPerBlock ayahsPerBlock;
-    private final BlocksPerSession blocksPerSession;
+    private AyahsPerBlock ayahsPerBlock;
+    private BlocksPerSession blocksPerSession;
     private final LocalDateTime createdAt;
     private AyahRef currentPosition;
     private PlanStatus status;
@@ -168,6 +169,17 @@ public class Plan {
 
     public void archive() {
         this.status = PlanStatus.ARCHIVED;
+    }
+
+    public void updateSettings(ReciterId reciterId, AyahsPerBlock ayahsPerBlock,
+                               BlocksPerSession blocksPerSession) {
+        if (status != PlanStatus.IN_PROGRESS) {
+            throw new PlanSettingsUpdateRejectedException(id, status);
+        }
+
+        this.reciterId = Objects.requireNonNull(reciterId, "reciterId must not be null");
+        this.ayahsPerBlock = Objects.requireNonNull(ayahsPerBlock, "ayahsPerBlock must not be null");
+        this.blocksPerSession = Objects.requireNonNull(blocksPerSession, "blocksPerSession must not be null");
     }
 
     private boolean isPast(AyahRef walker, AyahRef target) {

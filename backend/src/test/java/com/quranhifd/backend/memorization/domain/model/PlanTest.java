@@ -1,6 +1,7 @@
 package com.quranhifd.backend.memorization.domain.model;
 
 import com.quranhifd.backend.memorization.domain.exception.PlanResetRejectedException;
+import com.quranhifd.backend.memorization.domain.exception.PlanSettingsUpdateRejectedException;
 import com.quranhifd.backend.memorization.domain.exception.SaveRejectedException;
 import com.quranhifd.backend.memorization.domain.exception.SessionStaleException;
 import com.quranhifd.backend.memorization.domain.exception.UnsaveRejectedException;
@@ -263,6 +264,47 @@ class PlanTest {
         );
 
         assertThrows(PlanResetRejectedException.class, () -> plan.reset(boundaries));
+    }
+
+    @Test
+    void shouldUpdateOnlyEditableSettings() {
+        Plan plan = createEmptyPlan(Direction.FRONT_TO_BACK);
+        UUID newReciterId = UUID.randomUUID();
+        AyahRef positionBefore = plan.getCurrentPosition();
+        long versionBefore = plan.getAyahStatesVersion();
+
+        plan.updateSettings(
+                new ReciterId(newReciterId),
+                new AyahsPerBlock(6),
+                new BlocksPerSession(4)
+        );
+
+        assertEquals(newReciterId, plan.getReciterId().value());
+        assertEquals(6, plan.getAyahsPerBlock().value());
+        assertEquals(4, plan.getBlocksPerSession().value());
+        assertEquals(Direction.FRONT_TO_BACK, plan.getDirection());
+        assertEquals(positionBefore, plan.getCurrentPosition());
+        assertEquals(versionBefore, plan.getAyahStatesVersion());
+    }
+
+    @Test
+    void shouldRejectSettingsUpdateOfCompletedPlan() {
+        Plan plan = Plan.reconstitute(
+                new PlanId(UUID.randomUUID()),
+                new StudentId(UUID.randomUUID()),
+                new ReciterId(UUID.randomUUID()),
+                Direction.FRONT_TO_BACK,
+                new AyahsPerBlock(3),
+                new BlocksPerSession(2),
+                null,
+                PlanStatus.COMPLETED,
+                new HashMap<>(),
+                0L,
+                NOW
+        );
+
+        assertThrows(PlanSettingsUpdateRejectedException.class, () ->
+                plan.updateSettings(new ReciterId(UUID.randomUUID()), new AyahsPerBlock(4), new BlocksPerSession(2)));
     }
 
     /**
