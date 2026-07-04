@@ -3,6 +3,8 @@ import Home from './pages/Home.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import SessionLessonPage from './pages/SessionLessonPage.jsx'
 import MemorizationPlanPage from './pages/MemorizationPlanPage.jsx'
+import QuranPage from './pages/QuranPage.jsx'
+import SurahDetailPage from './pages/SurahDetailPage.jsx'
 import RamadanCursor from './components/ui/RamadanCursor.jsx'
 import ScrollAtmosphere from './components/ui/ScrollAtmosphere.jsx'
 import RequireRole from './routes/RequireRole.jsx'
@@ -13,6 +15,8 @@ function App() {
       <ScrollAtmosphere />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/quran" element={<QuranPage />} />
+        <Route path="/quran/surahs/:surahRank" element={<SurahDetailPage />} />
         <Route
           path="/dashboard"
           element={(

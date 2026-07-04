@@ -60,6 +60,28 @@ export function listReciters() {
   return request('/api/v1/quran/reciters', {auth: false})
 }
 
+export function listSurahs({page = 0, size = 114} = {}) {
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+  })
+
+  return request(`/api/v1/quran/surahs?${params.toString()}`, {auth: false})
+}
+
+export function getSurahDetails(surahRank, {page = 0, size = 12} = {}) {
+  const params = new URLSearchParams({
+    page: String(page),
+    size: String(size),
+  })
+
+  return request(`/api/v1/quran/surahs/${surahRank}?${params.toString()}`, {auth: false})
+}
+
+export function getAyahAudio(ayahId) {
+  return request(`/api/v1/quran/ayahs/${ayahId}/audio`, {auth: false})
+}
+
 export function getReciterAyahAudio(reciterId, ayahId) {
   return request(`/api/v1/quran/reciters/${reciterId}/ayahs/${ayahId}/audio`, {auth: false})
 }
