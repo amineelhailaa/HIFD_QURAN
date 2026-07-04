@@ -72,3 +72,34 @@ jobs:
 
       - name: Build frontend image
         run: docker compose build frontend-prod
+
+  backend-integration:
+    name: Backend integration
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Start backend stack
+        run: docker compose up -d db keycloak app
+
+      - name: Wait for backend health
+        run: |
+          for i in {1..60}; do
+            if curl -fsS http://localhost:8080/api/v1/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+
+          docker compose logs db keycloak app
+          exit 1
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs db keycloak app
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
