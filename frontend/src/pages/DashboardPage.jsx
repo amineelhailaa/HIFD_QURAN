@@ -742,11 +742,15 @@ function formatArabicAyahRange(ayahs) {
     return 'الآية _'
   }
 
-  if (firstRank === lastRank) {
+  const isDifferentSurah =
+    (firstAyah?.surahRank && lastAyah?.surahRank && firstAyah.surahRank !== lastAyah.surahRank) ||
+    (firstAyah?.surahName && lastAyah?.surahName && firstAyah.surahName !== lastAyah.surahName)
+
+  if (firstRank === lastRank && !isDifferentSurah) {
     return `الآية ${formatArabicNumber(lastRank)}`
   }
 
-  if (firstAyah?.surahRank && lastAyah?.surahRank && firstAyah.surahRank !== lastAyah.surahRank) {
+  if (isDifferentSurah) {
     return `من الآية ${formatArabicNumber(firstRank)} إلى الآية ${formatArabicNumber(lastRank)}`
   }
 

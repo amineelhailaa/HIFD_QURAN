@@ -11,7 +11,7 @@ const navItems = [
   {id: 'overview', label: 'Overview', icon: progressIcon, to: '/dashboard'},
   {id: 'plan', label: 'Plan', icon: targetIcon, to: '/dashboard?tab=plan'},
   {id: 'lesson', label: 'Lesson', icon: calendarIcon},
-  {id: 'quran', label: 'Quran', icon: bookIcon, to: '/#quran'},
+  {id: 'quran', label: 'Quran', icon: bookIcon, to: '/quran'},
 ]
 
 function DashboardSidebar({

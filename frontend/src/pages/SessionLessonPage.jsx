@@ -675,9 +675,9 @@ function getBlockTitle(block) {
 }
 
 function VerseMark({value}) {
-  const number = Number(value)
+  const number = Number(value ?? NaN)
 
-  if (!Number.isFinite(number)) {
+  if (!Number.isFinite(number) || number <= 0) {
     return null
   }
 
