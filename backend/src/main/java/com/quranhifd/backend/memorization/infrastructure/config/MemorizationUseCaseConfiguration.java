@@ -2,7 +2,9 @@ package com.quranhifd.backend.memorization.infrastructure.config;
 
 import com.quranhifd.backend.memorization.application.port.in.command.*;
 import com.quranhifd.backend.memorization.application.port.in.query.*;
+import com.quranhifd.backend.memorization.application.port.out.MemorizationPredictionAiPort;
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
+import com.quranhifd.backend.memorization.application.port.out.StudentMemorizationPredictionQueryPort;
 import com.quranhifd.backend.memorization.application.service.MemorizationAccessPolicy;
 import com.quranhifd.backend.memorization.application.service.SessionResultAssembler;
 import com.quranhifd.backend.memorization.application.usecase.command.*;
@@ -140,6 +142,13 @@ public class MemorizationUseCaseConfiguration {
     public AdminListStudentPlansUseCase adminListStudentPlansUseCase(
             ListStudentPlansUseCase listStudentPlansUseCase) {
         return new AdminListStudentPlansUseCaseImpl(listStudentPlansUseCase);
+    }
+
+    @Bean
+    public GetStudentMemorizationPredictionUseCase getStudentMemorizationPredictionUseCase(
+            StudentMemorizationPredictionQueryPort queryPort,
+            MemorizationPredictionAiPort predictionAiPort) {
+        return new GetStudentMemorizationPredictionUseCaseImpl(queryPort, predictionAiPort);
     }
 
     @Bean

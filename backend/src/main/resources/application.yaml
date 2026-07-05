@@ -23,6 +23,14 @@ audio:
   provider: islamic-network
   default-reciter: ar.alafasy
 
+ai:
+  memorization:
+    prediction:
+      timeout-seconds: ${AI_MEMORIZATION_PREDICTION_TIMEOUT_SECONDS:30}
+      openai:
+        api-key: ${OPENAI_API_KEY:}
+        model: ${AI_MEMORIZATION_PREDICTION_MODEL:gpt-4o-mini}
+
 server:
   port: 8080
 
@@ -47,7 +55,7 @@ springdoc:
       paths-to-match: /api/v1/identity/**, /api/v1/health
     - group: memorization
       display-name: "📝 Memorization (Student)"
-      paths-to-match: /api/v1/memorization/**
+      paths-to-match: /api/v1/memorization/**, /api/students/**/memorization-prediction
     - group: admin
       display-name: "🔧 Admin"
       paths-to-match: /api/v1/admin/**
