@@ -88,12 +88,13 @@ class SessionGeneratorTest {
     }
 
     @Test
-    void shouldWorkBackward() {
+    void shouldGenerateBackToFrontBySurahAndForwardWithinSurah() {
         Plan plan = createEmptyPlan(Direction.BACK_TO_FRONT);
         Session session = generate(plan);
 
-        assertEquals(new AyahRef(3, 3), session.getBlocks().get(0).getAyahRefs().get(0));
-        assertEquals(new AyahRef(3, 1), session.getBlocks().get(0).getAyahRefs().get(2));
+        assertEquals(new AyahRef(3, 1), session.getBlocks().get(0).getAyahRefs().get(0));
+        assertEquals(new AyahRef(3, 3), session.getBlocks().get(0).getAyahRefs().get(2));
+        assertEquals(new AyahRef(2, 1), session.getBlocks().get(1).getAyahRefs().get(0));
     }
 
     @Test
@@ -156,7 +157,7 @@ class SessionGeneratorTest {
     private Plan createPlanWithStates(Direction direction, Map<AyahRef, ProgressStatus> states) {
         AyahRef startPos = direction == Direction.FRONT_TO_BACK
                 ? new AyahRef(1, 1)
-                : new AyahRef(3, 3);
+                : new AyahRef(3, 1);
         return Plan.reconstitute(
                 new PlanId(UUID.randomUUID()),
                 new StudentId(UUID.randomUUID()),

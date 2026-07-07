@@ -42,6 +42,13 @@ class PlanTest {
     }
 
     @Test
+    void shouldCreateBackToFrontPlanAtFirstAyahOfLastSurah() {
+        Plan plan = createEmptyPlan(Direction.BACK_TO_FRONT);
+        assertEquals(new AyahRef(3, 1), plan.getCurrentPosition());
+        assertEquals(PlanStatus.IN_PROGRESS, plan.getStatus());
+    }
+
+    @Test
     void shouldSaveSurahAsSkipped() {
         Plan plan = createEmptyPlan(Direction.FRONT_TO_BACK);
         List<AyahRef> surahRefs = List.of(new AyahRef(2, 1), new AyahRef(2, 2));
@@ -112,6 +119,40 @@ class PlanTest {
         assertEquals(ProgressStatus.MEMORIZED, plan.getAyahStates().get(new AyahRef(1, 3)));
         assertEquals(new AyahRef(1, 4), plan.getCurrentPosition());
         assertEquals(SessionStatus.FINISHED, session.getStatus());
+    }
+
+    @Test
+    void shouldCompleteBackToFrontSessionForwardWithinSurahThenPreviousSurah() {
+        Plan plan = createEmptyPlan(Direction.BACK_TO_FRONT);
+
+        Session session = new Session(
+                new SessionId(UUID.randomUUID()),
+                plan.getId(),
+                List.of(
+                        new Block(new BlockId(UUID.randomUUID()),
+                                List.of(new AyahRef(3, 1), new AyahRef(3, 2), new AyahRef(3, 3)),
+                                0),
+                        new Block(new BlockId(UUID.randomUUID()),
+                                List.of(new AyahRef(2, 1), new AyahRef(2, 2)),
+                                1)
+                ),
+                plan.getAyahStatesVersion(),
+                LocalDateTime.of(2025, 1, 1, 12, 0)
+        );
+        for (Block block : session.getBlocks()) {
+            session.advanceBlock(block.getId(), BlockPhase.PRACTICE);
+            session.advanceBlock(block.getId(), BlockPhase.TEST);
+            session.advanceBlock(block.getId(), BlockPhase.COMPLETED);
+        }
+
+        plan.completeSession(session, boundaries, LocalDateTime.of(2025, 1, 1, 12, 0));
+
+        assertEquals(ProgressStatus.MEMORIZED, plan.getAyahStates().get(new AyahRef(3, 1)));
+        assertEquals(ProgressStatus.MEMORIZED, plan.getAyahStates().get(new AyahRef(3, 2)));
+        assertEquals(ProgressStatus.MEMORIZED, plan.getAyahStates().get(new AyahRef(3, 3)));
+        assertEquals(ProgressStatus.MEMORIZED, plan.getAyahStates().get(new AyahRef(2, 1)));
+        assertEquals(ProgressStatus.MEMORIZED, plan.getAyahStates().get(new AyahRef(2, 2)));
+        assertEquals(new AyahRef(2, 3), plan.getCurrentPosition());
     }
 
     @Test

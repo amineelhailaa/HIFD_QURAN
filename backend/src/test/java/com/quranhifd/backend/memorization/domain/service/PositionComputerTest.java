@@ -67,15 +67,15 @@ class PositionComputerTest {
     }
 
     @Test
-    void shouldNavigateBackward() {
+    void shouldNavigateBackToFrontBySurahAndForwardWithinSurah() {
         Map<AyahRef, ProgressStatus> states = new HashMap<>();
-        states.put(new AyahRef(3, 3), ProgressStatus.MEMORIZED);
+        states.put(new AyahRef(3, 1), ProgressStatus.MEMORIZED);
         states.put(new AyahRef(3, 2), ProgressStatus.MEMORIZED);
 
         AyahRef result = PositionComputer.compute(
-                new AyahRef(3, 3), Direction.BACK_TO_FRONT, states, boundaries
+                new AyahRef(3, 1), Direction.BACK_TO_FRONT, states, boundaries
         );
-        assertEquals(new AyahRef(3, 1), result);
+        assertEquals(new AyahRef(3, 3), result);
     }
 
     @Test
@@ -111,5 +111,21 @@ class PositionComputerTest {
                 new AyahRef(3, 3), Direction.FRONT_TO_BACK, boundaries
         );
         assertNull(next);
+    }
+
+    @Test
+    void shouldNextAyahRefBackToFrontWithinSurah() {
+        AyahRef next = PositionComputer.nextAyahRef(
+                new AyahRef(3, 2), Direction.BACK_TO_FRONT, boundaries
+        );
+        assertEquals(new AyahRef(3, 3), next);
+    }
+
+    @Test
+    void shouldNextAyahRefBackToFrontCrossSurahAtAyahOne() {
+        AyahRef next = PositionComputer.nextAyahRef(
+                new AyahRef(3, 3), Direction.BACK_TO_FRONT, boundaries
+        );
+        assertEquals(new AyahRef(2, 1), next);
     }
 }
