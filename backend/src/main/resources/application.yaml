@@ -23,6 +23,15 @@ audio:
   provider: islamic-network
   default-reciter: ar.alafasy
 
+prediction:
+  provider: ${PREDICTION_PROVIDER:}
+  model: ${PREDICTION_MODEL:}
+  api-key: ${PREDICTION_API_KEY:}
+  base-url: ${PREDICTION_BASE_URL:}
+  timeout: ${PREDICTION_TIMEOUT:8s}
+  max-retries: ${PREDICTION_MAX_RETRIES:1}
+  temperature: ${PREDICTION_TEMPERATURE:0.2}
+
 keycloak:
   admin:
     server-url: ${KEYCLOAK_ADMIN_SERVER_URL:http://127.0.0.1:8180}

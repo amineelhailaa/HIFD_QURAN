@@ -4,6 +4,7 @@ import com.quranhifd.backend.memorization.application.exception.*;
 import com.quranhifd.backend.memorization.domain.exception.*;
 import com.quranhifd.backend.memorization.infrastructure.in.web.controller.AdminMemorizationController;
 import com.quranhifd.backend.memorization.infrastructure.in.web.controller.MemorizationPlanController;
+import com.quranhifd.backend.memorization.infrastructure.in.web.controller.MemorizationPredictionController;
 import com.quranhifd.backend.memorization.infrastructure.in.web.controller.MemorizationSessionController;
 import com.quranhifd.backend.memorization.infrastructure.in.web.controller.MemorizationStreakController;
 import com.quranhifd.backend.memorization.infrastructure.in.web.dto.ApiErrorResponse;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice(assignableTypes = {
         MemorizationPlanController.class,
+        MemorizationPredictionController.class,
         MemorizationSessionController.class,
         MemorizationStreakController.class,
         AdminMemorizationController.class
@@ -43,6 +45,18 @@ public class MemorizationExceptionHandler {
     @ExceptionHandler(ActivePlanExistsException.class)
     public ResponseEntity<ApiErrorResponse> handleActivePlanExists(ActivePlanExistsException ex) {
         return conflict("ACTIVE_PLAN_EXISTS", ex.getMessage());
+    }
+
+    @ExceptionHandler(InsufficientPredictionDataException.class)
+    public ResponseEntity<ApiErrorResponse> handleInsufficientPredictionData(InsufficientPredictionDataException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ApiErrorResponse.of("INSUFFICIENT_PREDICTION_DATA", ex.getMessage()));
+    }
+
+    @ExceptionHandler(PredictionUnavailableException.class)
+    public ResponseEntity<ApiErrorResponse> handlePredictionUnavailable(PredictionUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(ApiErrorResponse.of("PREDICTION_UNAVAILABLE", ex.getMessage()));
     }
 
     @ExceptionHandler(InvalidPhaseTransitionException.class)

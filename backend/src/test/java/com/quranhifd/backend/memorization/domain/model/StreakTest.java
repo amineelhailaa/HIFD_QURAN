@@ -79,6 +79,35 @@ class StreakTest {
     }
 
     @Test
+    void currentStreakOnReturnsStoredValueForTodayOrNextDay() {
+        Streak streak = newStreak();
+        streak.recordCompletion(DAY);
+        streak.recordCompletion(DAY.plusDays(1));
+
+        assertEquals(2, streak.currentStreakOn(DAY.plusDays(1)));
+        assertEquals(2, streak.currentStreakOn(DAY.plusDays(2)));
+    }
+
+    @Test
+    void currentStreakOnExpiresAfterMissedDay() {
+        Streak streak = newStreak();
+        streak.recordCompletion(DAY);
+        streak.recordCompletion(DAY.plusDays(1));
+
+        assertEquals(0, streak.currentStreakOn(DAY.plusDays(3)));
+        assertEquals(2, streak.getLongestStreak());
+    }
+
+    @Test
+    void completedOnIsTrueOnlyForLastActiveDate() {
+        Streak streak = newStreak();
+        streak.recordCompletion(DAY);
+
+        assertTrue(streak.completedOn(DAY));
+        assertFalse(streak.completedOn(DAY.plusDays(1)));
+    }
+
+    @Test
     void rejectsNullDate() {
         Streak streak = newStreak();
         assertThrows(NullPointerException.class, () -> streak.recordCompletion(null));

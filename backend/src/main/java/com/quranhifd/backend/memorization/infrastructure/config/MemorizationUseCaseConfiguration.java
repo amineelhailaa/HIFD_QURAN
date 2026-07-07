@@ -2,6 +2,7 @@ package com.quranhifd.backend.memorization.infrastructure.config;
 
 import com.quranhifd.backend.memorization.application.port.in.command.*;
 import com.quranhifd.backend.memorization.application.port.in.query.*;
+import com.quranhifd.backend.memorization.application.port.out.ProgressPredictionPort;
 import com.quranhifd.backend.memorization.application.port.out.QuranReferencePort;
 import com.quranhifd.backend.memorization.application.service.MemorizationAccessPolicy;
 import com.quranhifd.backend.memorization.application.service.SessionResultAssembler;
@@ -209,6 +210,24 @@ public class MemorizationUseCaseConfiguration {
             MemorizationAccessPolicy accessPolicy,
             QuranReferencePort quranReferencePort) {
         return new GetPlanProgressUseCaseImpl(accessPolicy, quranReferencePort);
+    }
+
+    @Bean
+    public GetProgressPredictionUseCase getProgressPredictionUseCase(
+            MemorizationAccessPolicy accessPolicy,
+            SessionRepository sessionRepository,
+            StreakRepository streakRepository,
+            StreakActivityLogRepository streakActivityLogRepository,
+            QuranReferencePort quranReferencePort,
+            ProgressPredictionPort progressPredictionPort) {
+        return new GetProgressPredictionUseCaseImpl(
+                accessPolicy,
+                sessionRepository,
+                streakRepository,
+                streakActivityLogRepository,
+                quranReferencePort,
+                progressPredictionPort
+        );
     }
 
     @Bean

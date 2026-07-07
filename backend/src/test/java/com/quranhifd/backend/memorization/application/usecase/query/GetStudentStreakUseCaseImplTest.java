@@ -47,6 +47,20 @@ class GetStudentStreakUseCaseImplTest {
     }
 
     @Test
+    void currentStreakIsZeroWhenLastActiveDateIsOlderThanYesterday() {
+        UUID studentUuid = UUID.randomUUID();
+        StudentId studentId = new StudentId(studentUuid);
+        Streak streak = Streak.reconstitute(studentId, 5, 9, LocalDate.now().minusDays(3));
+        when(streakRepository.findByStudentId(studentId)).thenReturn(Optional.of(streak));
+
+        StreakResult result = useCase.execute(studentUuid);
+
+        assertFalse(result.completedToday());
+        assertEquals(0, result.currentStreak());
+        assertEquals(9, result.longestStreak());
+    }
+
+    @Test
     void absentStreakYieldsZeroedResult() {
         UUID studentUuid = UUID.randomUUID();
         StudentId studentId = new StudentId(studentUuid);
