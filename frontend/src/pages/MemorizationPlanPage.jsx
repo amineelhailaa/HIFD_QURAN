@@ -155,7 +155,7 @@ function MemorizationPlanPage() {
           ayahsPerBlock: plan.ayahsPerBlock,
           blocksPerSession: plan.blocksPerSession,
           currentSurahRank: plan.direction === 'BACK_TO_FRONT' ? 114 : 1,
-          currentAyahRank: plan.direction === 'BACK_TO_FRONT' ? 6 : 1,
+          currentAyahRank: 1,
           createdAt: new Date().toISOString(),
         },
         progress: null,
