@@ -25,12 +25,12 @@ public class GetStudentStreakUseCaseImpl implements GetStudentStreakUseCase {
     }
 
     private StreakResult toResult(Streak streak) {
-        boolean completedToday = LocalDate.now().equals(streak.getLastActiveDate());
+        LocalDate today = LocalDate.now();
         return new StreakResult(
-                streak.getCurrentStreak(),
+                streak.currentStreakOn(today),
                 streak.getLongestStreak(),
                 streak.getLastActiveDate(),
-                completedToday
+                streak.completedOn(today)
         );
     }
 }

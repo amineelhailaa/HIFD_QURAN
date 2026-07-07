@@ -57,6 +57,22 @@ public class Streak {
         lastActiveDate = today;
     }
 
+    public int currentStreakOn(LocalDate date) {
+        Objects.requireNonNull(date, "date must not be null");
+        if (lastActiveDate == null) {
+            return 0;
+        }
+        if (date.equals(lastActiveDate) || date.equals(lastActiveDate.plusDays(1)) || date.isBefore(lastActiveDate)) {
+            return currentStreak;
+        }
+        return 0;
+    }
+
+    public boolean completedOn(LocalDate date) {
+        Objects.requireNonNull(date, "date must not be null");
+        return date.equals(lastActiveDate);
+    }
+
     public StudentId getStudentId() { return studentId; }
     public int getCurrentStreak() { return currentStreak; }
     public int getLongestStreak() { return longestStreak; }
