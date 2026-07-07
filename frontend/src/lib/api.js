@@ -103,6 +103,10 @@ export function getMemorizationDashboard() {
   return request('/api/v1/memorization/dashboard')
 }
 
+export function getMemorizationPrediction(planId) {
+  return request(`/api/v1/memorization/plans/${planId}/prediction`)
+}
+
 export function createMemorizationPlan(plan) {
   return request('/api/v1/memorization/plans', {
     method: 'POST',

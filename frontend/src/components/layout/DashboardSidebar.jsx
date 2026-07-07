@@ -2,6 +2,7 @@ import {Link} from 'react-router-dom'
 import DashboardAssetIcon from '../ui/DashboardAssetIcon.jsx'
 import bookIcon from '../../assets/icons/dashboard-book.svg'
 import calendarIcon from '../../assets/icons/dashboard-calendar.svg'
+import insightIcon from '../../assets/icons/Insight.svg'
 import progressIcon from '../../assets/icons/dashboard-progress.svg'
 import targetIcon from '../../assets/icons/dashboard-target.svg'
 import quranSketch from '../../assets/images/dashboard-quran-sketch.png'
@@ -9,6 +10,7 @@ import logo from '../../assets/images/logo.png'
 
 const navItems = [
   {id: 'overview', label: 'Overview', icon: progressIcon, to: '/dashboard'},
+  {id: 'insights', label: 'Insights', icon: insightIcon, to: '/dashboard?tab=insights'},
   {id: 'plan', label: 'Plan', icon: targetIcon, to: '/dashboard?tab=plan'},
   {id: 'lesson', label: 'Lesson', icon: calendarIcon},
   {id: 'quran', label: 'Quran', icon: bookIcon, to: '/quran'},
@@ -92,7 +94,7 @@ function SidebarItem({
     )
   }
 
-  if (onTabChange && (item.id === 'overview' || item.id === 'plan')) {
+  if (onTabChange && (item.id === 'overview' || item.id === 'insights' || item.id === 'plan')) {
     return (
       <button
         className={className}
