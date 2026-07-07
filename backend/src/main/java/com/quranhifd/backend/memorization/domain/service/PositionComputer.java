@@ -40,13 +40,12 @@ public class PositionComputer {
             if (!boundaryMap.containsKey(nextRank)) return null;
             return new AyahRef(nextRank, 1);
         } else {
-            if (current.ayahRankInSurah() > 1) {
-                return new AyahRef(current.surahRank(), current.ayahRankInSurah() - 1);
+            if (current.ayahRankInSurah() < currentSurah.ayahCount()) {
+                return new AyahRef(current.surahRank(), current.ayahRankInSurah() + 1);
             }
             int prevRank = current.surahRank() - 1;
             if (!boundaryMap.containsKey(prevRank)) return null;
-            SurahBoundary prevSurah = boundaryMap.get(prevRank);
-            return new AyahRef(prevRank, prevSurah.ayahCount());
+            return new AyahRef(prevRank, 1);
         }
     }
 

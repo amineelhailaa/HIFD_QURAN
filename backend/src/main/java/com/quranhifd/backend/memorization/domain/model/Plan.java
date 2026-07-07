@@ -190,7 +190,7 @@ public class Plan {
         } else {
             if (walker.surahRank() < target.surahRank()) return true;
             return walker.surahRank() == target.surahRank()
-                    && walker.ayahRankInSurah() < target.ayahRankInSurah();
+                    && walker.ayahRankInSurah() > target.ayahRankInSurah();
         }
     }
 
@@ -199,7 +199,7 @@ public class Plan {
             return new AyahRef(1, 1);
         } else {
             SurahBoundary last = boundaries.get(boundaries.size() - 1);
-            return new AyahRef(last.surahRank(), last.ayahCount());
+            return new AyahRef(last.surahRank(), 1);
         }
     }
 
