@@ -27,7 +27,7 @@ authentication.
 |   |-- keycloak/            # Realm import
 |   `-- postgres/init/       # Postgres init scripts
 |-- doc/                     # Architecture/API documentation
-|-- docker-compose.yml       # Local development stack
+|-- docker-compose.yml       # Docker Compose stack with dev/prod profiles
 `-- .github/workflows/ci.yml # CI pipeline
 ```
 
@@ -73,10 +73,10 @@ PowerShell:
 Copy-Item .env.example .env
 ```
 
-Start the local development stack:
+Start the local development stack with the dev frontend:
 
 ```bash
-docker compose up --build
+docker compose --profile dev up --build
 ```
 
 This starts:
@@ -88,6 +88,9 @@ This starts:
 | Swagger UI | http://localhost:8080/swagger-ui.html |
 | Keycloak | http://localhost:8180 |
 | PostgreSQL | localhost:5432 |
+
+`docker compose up --build` starts the shared backend services only. Choose a
+frontend explicitly with `--profile dev` or `--profile prod`.
 
 Default Keycloak admin credentials are defined in `.env.example`:
 
@@ -128,8 +131,41 @@ first time. If the Keycloak database or realm state needs a clean reset, run:
 
 ```bash
 docker compose down -v
-docker compose up --build
+docker compose --profile dev up --build
 ```
+
+## VPS Deployment Without A Domain
+
+For an IP-only VPS deployment, copy the VPS environment example on the server:
+
+```bash
+cp docker/vps.env.example .env
+```
+
+Edit `.env` and replace the placeholder passwords before starting the production
+frontend:
+
+```bash
+docker compose --profile prod up -d --build
+```
+
+With the provided VPS example, the production frontend is served on port `80`.
+The browser-facing values are controlled by `.env`:
+
+```text
+FRONTEND_API_BASE_URL=http://38.49.212.246:8080
+KEYCLOAK_PUBLIC_URL=http://38.49.212.246:8180
+KEYCLOAK_ISSUER_URI=http://38.49.212.246:8180/realms/elearning
+APP_CORS_ALLOWED_ORIGINS=http://38.49.212.246
+```
+
+When the app moves to another VPS or a domain, update these `.env` values and
+rebuild the production frontend because Vite embeds browser-facing URLs at build
+time.
+
+Keycloak imports `docker/keycloak/realm-export.json` only when the realm is
+created. If redirect URIs change after Keycloak already has data, update them in
+the Keycloak admin console or reset the volume when there is no important data.
 
 ## Frontend
 
@@ -203,7 +239,8 @@ Admin endpoints:
 
 - `/api/v1/admin/**`
 
-The backend validates JWTs issued by the local Keycloak realm:
+The backend validates JWTs issued by the configured Keycloak realm. Locally this
+defaults to:
 
 ```text
 http://localhost:8180/realms/elearning
